@@ -1,136 +1,271 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prueba 3D mágica</title><style>body{margin:0;background:#241b48;font:16px system-ui;color:white;overflow:hidden}canvas{display:block}header{position:absolute;top:16px;left:16px;right:16px;pointer-events:none}h1{font-size:22px;margin:0}p{margin:6px 0}#status{color:#fff}button{position:absolute;bottom:20px;right:20px;padding:12px;border:0;border-radius:12px;background:#fff;color:#53258b}#pad{position:absolute;bottom:20px;left:20px;display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button,#jump{position:static;touch-action:none;font-size:20px}#jump{position:absolute;bottom:75px;right:20px}header{z-index:2;text-shadow:0 2px 5px #48316b}#pad,#jump,#reset{z-index:3}canvas{touch-action:none}#stick{position:absolute;z-index:3;bottom:32px;left:28px;width:132px;height:132px;border-radius:50%;background:#19132e66;border:2px solid #ffffff70;touch-action:none;user-select:none;display:grid;place-items:center}#knob{width:58px;height:58px;border-radius:50%;background:#ffffffa8;border:2px solid #fff;pointer-events:none;box-shadow:0 4px 12px #0003}#jump{width:78px;height:78px;border-radius:50%;background:#19132e88;color:white;border:2px solid #ffffffa0;font-size:38px;bottom:32px;right:28px;touch-action:none}#reset{bottom:125px;font-size:12px} @media(max-width:600px){#stick{width:112px;height:112px;left:16px;bottom:20px}#jump{right:16px;bottom:20px;width:68px;height:68px}#reset{bottom:100px}header p{font-size:12px}}#wardrobe{position:absolute;right:16px;top:85px;bottom:auto;z-index:5}#mission{position:absolute;z-index:10;inset:0;margin:auto;width:min(85vw,420px);height:max-content;padding:22px;border:0;border-radius:24px;background:#fff0fa;color:#502a80;box-shadow:0 12px 60px #28134e88}#mission button{position:static;margin:5px;background:#e4d3ff;font-size:22px}#mission::backdrop{background:#241b4899}#outfit{position:absolute;right:16px;top:130px;z-index:5;max-width:210px;background:#fff;color:#502a80;padding:12px;border-radius:15px}#outfit input{max-width:185px}#academyBtn{top:115px;left:16px;bottom:auto;right:auto;z-index:4}#academyMap{width:min(620px,85vw);max-height:80vh;overflow:auto;border:0;border-radius:24px;padding:20px;color:#53258b;background:#fff5fc}#academyMap button,#outfit .thumb{position:static;margin:4px;white-space:normal}#islands{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}#islands section{background:#eee3ff;border-radius:16px;padding:10px}#islands button{padding:8px}#closet{display:flex;flex-wrap:wrap;max-height:180px;overflow:auto}#closet img{width:48px;height:65px;object-fit:contain} 
+
 header h1{font-size:clamp(18px,3vw,26px)}header{background:linear-gradient(120deg,#32205cdd,#7545a8bb);border:1px solid #ffffff55;border-radius:20px;padding:12px 16px;right:auto;max-width:75vw;box-shadow:0 6px 24px #34205b55}button{background:linear-gradient(145deg,#7849bd,#4c287e);color:white;border:1px solid #ffffff88;box-shadow:0 4px 12px #34205b44;font-weight:700}#stick{background:#35215c88}#knob{background:linear-gradient(145deg,#fff,#e4aaff)}#jump{background:linear-gradient(145deg,#bc65d9,#6740a7)}@media(max-width:600px){header{padding:8px;max-width:70vw}header p{font-size:11px}}
-</style><style>#rewardBtn{position:absolute;top:125px;right:20px;bottom:auto;z-index:4}#rewardPanel button{position:static;margin:5px}#rewardPanel{max-width: min(88vw,540px);border:0;border-radius:22px;padding:22px;color:#49276e;background:#fff4fc}#rewardPanel::backdrop{background:#20103999}</style><style>#celebrate{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}#celebrate span{position:absolute;top:-40px;animation:fall 1.8s ease-in forwards;font-size:28px}@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}#voiceSettings{position:fixed;top:8px;right:8px;z-index:10;max-width:90vw;background:#fff4fc;color:#49276e;border-radius:12px;padding:8px}#voiceSettings select{max-width:180px}dialog{max-height:85dvh;overflow:auto} @media(max-width:600px){#stick{width:96px;height:96px;left:12px;bottom:24px}#jump{right:12px;bottom:90px}#answers button{min-height:44px}#voiceSettings{top:auto;bottom:4px;right:4px;font-size:12px}#voiceSettings select{max-width:110px}}</style></head><body><header><h1>Fábrica mágica · V22.5</h1><p id="status">Cargando motor gráfico…</p><p>Joystick o WASD · Espacio para saltar · arrastra el escenario para girar</p></header><div id="stick" aria-label="Joystick de movimiento"><div id="knob"></div></div><button id="jump" aria-label="Saltar">↑</button><button id="reset">Restablecer cámara</button><button id="wardrobe">👗 Vestidor</button><section id="outfit" hidden>Elige hasta 20 ilustraciones GIF o PNG de Danely desde tu dispositivo. No se sube a internet.<input id="avatarFile" type="file" accept="image/gif,image/png,image/webp"><button id="clearAvatar" style="position:static">Restaurar color</button></section><dialog id="mission"><h2 id="question"></h2><div id="answers"></div><p id="feedback" aria-live="polite"></p><button id="hear">🔊 Escuchar</button><button id="closeMission">Volver</button></dialog><button id="academyBtn">🗺️ Islas mágicas</button><dialog id="academyMap"><h2>Mapa de aprendizaje</h2><p id="mapProgress"></p><div id="islands"></div><button id="mapClose">Volver</button></dialog><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module">
+
+</style><style>#rewardBtn{position:absolute;top:125px;right:20px;bottom:auto;z-index:4}#rewardPanel button{position:static;margin:5px}#rewardPanel{max-width: min(88vw,540px);border:0;border-radius:22px;padding:22px;color:#49276e;background:#fff4fc}#rewardPanel::backdrop{background:#20103999}</style><style>#celebrate{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}#celebrate span{position:absolute;top:-40px;animation:fall 1.8s ease-in forwards;font-size:28px}@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}#voiceSettings{position:fixed;top:8px;right:8px;z-index:10;max-width:90vw;background:#fff4fc;color:#49276e;border-radius:12px;padding:8px}#voiceSettings select{max-width:180px}dialog{max-height:85dvh;overflow:auto} @media(max-width:600px){#stick{width:96px;height:96px;left:12px;bottom:24px}#jump{right:12px;bottom:90px}#answers button{min-height:44px}#voiceSettings{top:auto;bottom:4px;right:4px;font-size:12px}#voiceSettings select{max-width:110px}}</style></head><body><header><h1>Fábrica mágica · V22.6</h1><p id="status">Cargando motor gráfico…</p><p>Joystick o WASD · Espacio para saltar · arrastra el escenario para girar</p></header><div id="stick" aria-label="Joystick de movimiento"><div id="knob"></div></div><button id="jump" aria-label="Saltar">↑</button><button id="reset">Restablecer cámara</button><button id="wardrobe">👗 Vestidor</button><section id="outfit" hidden>Elige hasta 20 ilustraciones GIF o PNG de Danely desde tu dispositivo. No se sube a internet.<input id="avatarFile" type="file" accept="image/gif,image/png,image/webp"><button id="clearAvatar" style="position:static">Restaurar color</button></section><dialog id="mission"><h2 id="question"></h2><div id="answers"></div><p id="feedback" aria-live="polite"></p><button id="hear">🔊 Escuchar</button><button id="closeMission">Volver</button></dialog><button id="academyBtn">🗺️ Islas mágicas</button><dialog id="academyMap"><h2>Mapa de aprendizaje</h2><p id="mapProgress"></p><div id="islands"></div><button id="mapClose">Volver</button></dialog><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module">
+
 try{const T=await import('three');const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');const scene=new T.Scene();scene.background=new T.Color(0xb8a5ef);scene.fog=new T.Fog(0xb8a5ef,28,65);const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);camera.position.set(5,5.2,9);const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2.05;controls.minDistance=4;controls.maxDistance=24;controls.update();controls.saveState();document.querySelector('#reset').onclick=()=>controls.reset();scene.add(new T.HemisphereLight(0xffefff,0x8c66c2,2));const sun=new T.DirectionalLight(0xffe9d0,3);sun.position.set(8,15,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14});scene.add(sun);function mesh(g,c,x,y,z){const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.45}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}function box(w,h,d,c,x,y,z){return mesh(new T.BoxGeometry(w,h,d),c,x,y,z)}function ball(r,c,x,y,z){return mesh(new T.SphereGeometry(r,24,16),c,x,y,z)}const islandBase=box(22,1,18,0x9c72d8,0,-.6,0);const tiles=[];for(let x=-10;x<=10;x+=2)for(let z=-8;z<=8;z+=2)tiles.push(box(1.96,.12,1.96,(x+z)%4===0?0xf9c8e7:0xe2d6ff,x,0,z));const factoryStart=new Set(scene.children);for(const x of [-6,0,6]){box(3,3,2,0xe96eae,x,1.6,-4);box(3.4,.45,2.4,0xffc35c,x,3.3,-4);box(2,.95,.2,0x59398b,x,2,-2.95);ball(.45,0x77f4dd,x,3.9,-4);for(let i=0;i<3;i++)ball(.23,[0xffdf70,0x83e8ff,0xffa2d9][i],x-.65+i*.65,1.05,-2.85)}for(const x of [-9,9])for(const z of [-6,0,6]){mesh(new T.CylinderGeometry(.15,.22,3,16),0xfff1e4,x,1.5,z);const candy=mesh(new T.TorusGeometry(.8,.3,16,32),0xf55ca5,x,3.4,z);ball(.55,0xffd5ef,x,3.4,z)}const factoryObjects=scene.children.filter(o=>!factoryStart.has(o));const stars=[];for(let i=0;i<8;i++){const m=mesh(new T.OctahedronGeometry(.38),0xffdc55,-7+i*2,1.2,3);stars.push(m)}box(2,1.2,1.5,0x9256d6,0,.65,6);box(2.15,.4,1.65,0xffcf68,0,1.45,6);box(.3,.4,.1,0xfff4b0,0,1.1,6.8);const player=new T.Group();scene.add(player);function part(m){player.add(m);return m}const legs=[],arms=[];
+
 function shape(parent,g,c,x,y,z,sx=1,sy=1,sz=1){const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.65}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m;}
+
 const orb=(p,c,x,y,z,a,b,d)=>shape(p,new T.SphereGeometry(1,24,16),c,x,y,z,a,b,d);
+
 const skin=0xffd2ae,hair=0x51312b;const body=new T.Group();player.add(body);
+
 const shirt=orb(body,0xf58bbd,0,1.18,0,.43,.49,.28);
+
 orb(body,0x638cc6,0,.86,0,.39,.23,.28);
+
 const head=new T.Group();head.position.y=1.99;body.add(head);
+
 orb(head,hair,0,.04,-.12,.62,.65,.48);orb(head,skin,0,0,.13,.51,.54,.43);
+
 for(const side of [-1,1]){orb(head,hair,side*.49,-.18,-.08,.18,.55,.25);orb(head,0xffffff,side*.19,.03,.515,.12,.15,.055);orb(head,0x382421,side*.19,.03,.56,.075,.105,.035);orb(head,0xffffff,side*.19-.02,.07,.588,.025,.03,.012);orb(head,0xf3979b,side*.31,-.15,.48,.09,.045,.025);}
+
 orb(head,0xb85c65,0,-.23,.52,.09,.035,.025);orb(head,hair,-.17,.36,.34,.36,.18,.19);orb(head,hair,.27,.34,.27,.26,.19,.22);
+
 orb(head,0xf45da5,-.18,.61,-.02,.22,.13,.12);orb(head,0xf45da5,.18,.61,-.02,.22,.13,.12);orb(head,0xffb7d9,0,.61,.06,.1,.1,.1);
+
 for(const side of [-1,1]){const leg=new T.Group();leg.position.set(side*.21,.8,0);body.add(leg);legs.push(leg);orb(leg,0x638cc6,0,-.15,0,.17,.23,.18);orb(leg,skin,0,-.43,0,.13,.25,.14);orb(leg,0xffffff,0,-.68,.09,.18,.13,.25);const arm=new T.Group();arm.position.set(side*.43,1.46,0);body.add(arm);arms.push(arm);orb(arm,0xf58bbd,side*.07,-.13,0,.16,.23,.16);orb(arm,skin,side*.1,-.39,0,.12,.22,.13);}
+
 const pet=new T.Group();scene.add(pet);pet.add(ball(.4,0xffa8dc,0,.5,0));for(const x of [-.23,.23]){pet.add(ball(.17,0xffa8dc,x,.87,0));pet.add(ball(.06,0x39264d,x,.57,.34));}pet.position.set(1.5,0,0);
+
 const factoryExtraStart=new Set(scene.children);const pipes=[],rollers=[];for(const x of [-6,0,6]){for(const side of [-1,1]){const p=mesh(new T.CylinderGeometry(.23,.23,3.6,16),0x67e3dc,x+side*1.35,2,-5.25);pipes.push(p);ball(.34,0xffcf68,x+side*1.35,3.8,-5.25);}const gear=mesh(new T.TorusGeometry(.48,.13,12,24),0xffd16a,x,2,-2.78);rollers.push(gear);for(let j=0;j<8;j++){let a=j*Math.PI/4;const tooth=box(.18,.24,.18,0xffd16a,x+Math.cos(a)*.58,2+Math.sin(a)*.58,-2.78);gear.attach(tooth);}box(2.4,.25,2.3,0x7656a5,x,.25,-1.4);for(let j=0;j<5;j++){const r=mesh(new T.CylinderGeometry(.15,.15,2.2,12),0xb8a8ef,x,.48,-2.3+j*.43);r.rotation.z=Math.PI/2;}}
+
 for(let i=0;i<22;i++){let a=i*2.399;let r=23+i%4*3;const cloud=ball(2.1,0xffe6fa,Math.cos(a)*r,3+i%5,Math.sin(a)*r);cloud.scale.set(1.8,.5,1);}
+
 for(const x of [-10.5,10.5])for(let z=-8;z<=8;z+=2){ball(.28,0xffd16a,x,.4,z);}
 
 // Decorative factory architecture, outside the walkable area.
+
 const movingCandy=[], beltCandy=[], sparkles=[];
+
 const palette=[0xff76b9,0x74e9e1,0xffd46e,0xb69aff];
+
 function tube(points,r,c){return mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),32,r,12,false),c,0,0,0);}
+
 for(const x of [-6,0,6]){
+
  box(3.65,.22,2.65,0x794cb5,x,.18,-4);
+
  box(3.2,.22,2.2,0xffe5ad,x,2.85,-4);
+
  for(const side of [-1,1]){box(.18,2.5,.22,0xffcde9,x+side*1.43,1.55,-2.94);}
+
  const path=new T.CatmullRomCurve3([[x-1.1,3.5,-4],[x-1.1,5,-4],[x,5.5,-4],[x+1.1,5,-4],[x+1.1,3.5,-4]].map(p=>new T.Vector3(...p)));
+
  const glass=new T.Mesh(new T.TubeGeometry(path,48,.32,16,false),new T.MeshPhysicalMaterial({color:0xa8faff,transparent:true,opacity:.22,roughness:.12,depthWrite:false,side:T.DoubleSide}));scene.add(glass);
+
  for(let j=0;j<5;j++){const c=ball(.19,palette[j%4],x,4,-4);movingCandy.push({c,path,phase:j/5});}
+
  for(let j=0;j<4;j++){const c=ball(.18,palette[j],x,.72,-2);beltCandy.push({c,x,phase:j/4});}
+
  for(let j=0;j<3;j++){const lamp=ball(.11,palette[j],x-.5+j*.5,2.65,-2.8);lamp.material.emissive.setHex(palette[j]);lamp.material.emissiveIntensity=.7;}
+
 }
+
 for(const x of [-11.7,11.7]){for(let z=-8;z<=8;z+=4){box(.65,5,.65,0xb77ce2,x,2.2,z);ball(.45,0xffd477,x,4.9,z);}box(.4,.3,17,0xf6b6e5,x,4.2,0);}
+
 for(let x=-10;x<=10;x+=4){box(.65,6,.65,0xc58ee8,x,2.8,-9.5);box(3.8,.35,.65,0xf5b5e5,x,5.6,-9.5);}
+
 for(let i=0;i<9;i++){const x=-16+i*4;const z=-15;const h=2+i%3;box(2.5,h,2.5,palette[i%4],x,h/2-1,z);mesh(new T.ConeGeometry(1.9,2,8),0xf7b4dc,x,h,z);}
+
 const portal=mesh(new T.TorusGeometry(1.65,.23,16,64),0x9f64ff,0,2,-8.7);portal.material.emissive.setHex(0x9f64ff);portal.material.emissiveIntensity=.8;
+
 const portalDisc=mesh(new T.CircleGeometry(1.43,48),0x87e9ff,0,2,-8.72);portalDisc.material.emissive.setHex(0x66bbff);portalDisc.material.emissiveIntensity=.5;
+
 for(let i=0;i<32;i++){const a=i*2.399;const c=ball(.045+i%3*.025,palette[i%4],Math.sin(a)*10,1+i%5,Math.cos(a)*8);c.material.emissive.setHex(palette[i%4]);c.material.emissiveIntensity=1;c.castShadow=false;sparkles.push({c,a,y:c.position.y});}
 
 const factoryExtra=scene.children.filter(o=>!factoryExtraStart.has(o));
+
 const worlds=new T.Group();scene.add(worlds);
+
 const themes=['Jardín encantado','Fábrica de dulces','Bosque mágico','Reino de juguetes','Isla de dragones','Mundo submarino','Castillo de hielo','Ciudad gamer','Universo estelar','Castillo de graduación'];
+
 const skies=[0xa9dfc9,0xb8a5ef,0x86bca5,0xf4c4e0,0xffc99e,0x72cce5,0xc6eaff,0xa2b5ed,0x514a92,0xf1c6ef];
 
 const terrainColors=[[0x92d8a1,0xc8edb0],[0xf9c8e7,0xe2d6ff],[0x467f65,0x85b98a],[0xffd3a2,0xf5a9d7],[0xb88ad9,0xf1bc83],[0x63c6d9,0xa4e7df],[0xb9e7fa,0xeafaff],[0x465a91,0x718ac6],[0x373268,0x6554a0],[0xf1c6ef,0xffe5ba]];
+
 function decorateIsland(i){
+
  const colors=terrainColors[i];tiles.forEach((m,j)=>m.material.color.setHex(colors[(j+Math.floor(j/9))%2]));islandBase.material.color.setHex(colors[0]);
+
  const add=(g,c,x,y,z)=>shape(worlds,g,c,x,y,z);
+
  for(let j=0;j<12;j++){const x=-10+j*1.8;const z=-8.3;
+
  if(i===0||i===2){add(new T.CylinderGeometry(.13,.25,2.8,8),0x795443,x,1.4,z);add(new T.IcosahedronGeometry(1.05,1),i===0?0xf7a9d8:0x327f55,x,3,z);}
+
  else if(i===5||i===6){const m=add(new T.ConeGeometry(.45,2.2+j%3,6),i===5?0xf39cc9:0xc4f5ff,x,1.2,z);m.rotation.z=Math.sin(j)*.22;}
+
  else if(i===7||i===9){add(new T.BoxGeometry(1.25,3+j%3,1.2),i===7?0x394b83:0xe9a8df,x,1.5,z);add(new T.ConeGeometry(.9,1.2,4),i===7?0x64e7f2:0x9164cb,x,3.6+j%3*.5,z);}
+
  else {const m=add(new T.IcosahedronGeometry(.55+j%3*.2,0),colors[j%2],x,1+j%3*.5,z);m.rotation.z=j*.4;}
+
  }
+
  for(let j=0;j<10;j++){const a=j*Math.PI/5;const m=add(new T.IcosahedronGeometry(.65,0),colors[j%2],Math.cos(a)*13,-2-j%3*.6,Math.sin(a)*11);m.scale.y=2.2;}
+
 }
 
 let activeWorld=-1;
-function buildWorld(i){if(activeWorld===i)return;activeWorld=i;for(const o of [...factoryObjects,...factoryExtra])o.visible=i===1;while(worlds.children.length){const o=worlds.children[0];worlds.remove(o);o.geometry.dispose();o.material.dispose();}scene.background.setHex(skies[i]);scene.fog.color.copy(scene.background);document.querySelector('h1').textContent=themes[i]+' · V22.5';decorateIsland(i);if(i===1)return;
+
+function buildWorld(i){if(activeWorld===i)return;activeWorld=i;for(const o of [...factoryObjects,...factoryExtra])o.visible=i===1;while(worlds.children.length){const o=worlds.children[0];worlds.remove(o);o.geometry.dispose();o.material.dispose();}scene.background.setHex(skies[i]);scene.fog.color.copy(scene.background);document.querySelector('h1').textContent=themes[i]+' · V22.6';decorateIsland(i);if(i===1)return;
+
 const B=(x,y,z,w,h,d,c)=>shape(worlds,new T.BoxGeometry(w,h,d),c,x,y,z);
+
 const C=(x,y,z,r,h,c)=>shape(worlds,new T.ConeGeometry(r,h,12),c,x,y,z);
+
 const S=(x,y,z,r,c)=>orb(worlds,c,x,y,z,r,r,r);
+
 for(const x of [-6,0,6]){const z=-4;
+
 if(i===0||i===2){B(x,1,z,.45,2,.45,0x95694d);S(x,2.7,z,1.5,i===0?0xf5a9d7:0x53a879);for(let j=0;j<6;j++){let a=j*Math.PI/3;S(x+Math.cos(a)*1.2,.35,z+Math.sin(a)*1.2,.28,0xffb4df);}}
+
 else if(i===3){for(let j=0;j<3;j++)B(x, .6+j*1.1,z,2.5-j*.45,1,2.2-j*.4,palette[j]);}
+
 else if(i===4){S(x,1.4,z,1.2,0x9a78dc);S(x,2.8,z,.75,0xffbb78);C(x-1,2.3,z,.7,1.8,0xd89bff);C(x+1,2.3,z,.7,1.8,0xd89bff);}
+
 else if(i===5){for(let j=0;j<5;j++){C(x+(j-2)*.45,1+j%2*.4,z,.35,2+j%2, palette[j%4]);S(x+(j-2)*.45,3+j%2*.4,z,.18,0xd9ffff);}}
+
 else if(i===6){for(let j=0;j<3;j++)C(x+(j-1)*.7,1.7,z,.75,3.4,0xb1edff);}
+
 else if(i===7){B(x,2,z,2.7,4,2.2,0x5367b9);for(let j=0;j<4;j++)B(x,.7+j*.8,z+1.12,1.8,.3,.05,0x8df9f4);}
+
 else if(i===8){S(x,2,z,1.35,palette[(x+6)/6]);const ring=shape(worlds,new T.TorusGeometry(1.8,.13,12,40),0xffe4a0,x,2,z);ring.rotation.x=1.1;}
+
 else {B(x,1.8,z,2.4,3.6,2.4,0xf5c6ed);C(x,4.4,z,1.7,2,0x9b63da);B(x,1.1,z+1.22,.8,1.6,.08,0x8354ba);}}
+
 for(let j=0;j<12;j++){const x=-10+j*1.8;S(x,.35,-7.5,.27,palette[j%4]);}
+
 }
+
 document.querySelector('#wardrobe').onclick=()=>{const el=document.querySelector('#outfit');el.hidden=!el.hidden};
+
 const initialExercises=[['MA','MA','PA','SA'],['ME','PE','ME','TE'],['MI','MI','LI','SI'],['MO','SO','TO','MO'],['MU','MU','LU','PU'],['MAMÁ','MAPA','MAMÁ','PAPÁ'],['MESA','MESA','MASA','META'],['MI MAMÁ ME AMA','MI PAPÁ ME AMA','MI MAMÁ ME AMA','MI MAMÁ ME MIMA']];const dialog=document.querySelector('#mission');let pending=null;
+
 let learned=0;try{learned=Number(localStorage.getItem('danely-v214-practice')||0)||0}catch{}
+
 const names=['Isla de las sílabas M','Isla de las sílabas P','Isla de las sílabas S','Isla de las sílabas L','Isla de las sílabas T','Isla de las palabras','Bosque de palabras','Valle de las frases','Isla de las oraciones','Castillo mágico'];
+
 const groups=[['A','E','I','O','U','MA','ME','MI','MO','MU'],['PA','PE','PI','PO','PU','MA','ME','MI','MO','MU'],['SA','SE','SI','SO','SU','LA','LE','LI','LO','LU'],['TA','TE','TI','TO','TU','NA','NE','NI','NO','NU'],['RA','RE','RI','RO','RU','DA','DE','DI','DO','DU'],['MAMÁ','PAPÁ','MESA','MAPA','PATO','SAPO','LUNA','MOTO','TELA','PALA','PELO','SOPA'],['DULCE','ROBOT','GALLETÓN','PELOTA','PALOMA','TOMATE','MALETA','MONEDA','MARIPOSA','CAMINO','CONEJO','HELADO','ESTRELLA','CASTILLO','DRAGÓN'],['MI MAMÁ','MI PAPÁ','LA LUNA','EL SAPO','MI MESA','UN GATO','LA CASA','EL SOL','UNA FLOR','MI PELOTA'],['CHUY MINE JUEGA','EL ROBOT DA LA LLAVE','MI MAMÁ ME AMA','EL SAPO SALTA','LA LUNA SALE','PAPÁ TOMA TÉ','LA MESA ES MÍA','EL GATO DUERME','LA NIÑA LEE','EL PATO NADA','MI PERRO CORRE','EL SOL BRILLA'],['MI MAMÁ ME MIMA','EL PATO NADA','LA LUNA ILUMINA','EL SAPO SALTA AL AGUA','YO LEO CON ALEGRÍA','DANELY MIRA LAS ESTRELLAS','EL DRAGÓN VUELA SOBRE EL CASTILLO','LA NIÑA ABRE UN LIBRO']];
+
 const comprehension=[['El robot entrega una llave dorada. ¿Qué entrega?','UNA LLAVE','UNA FLOR','UN LIBRO'],['El tiburón amistoso nada en un lago mágico. ¿Dónde nada?','EN UN LAGO','EN EL CIELO','EN UN CASTILLO'],['El pato nada en el lago. ¿Quién nada?','EL PATO','EL GATO','LA NIÑA'],['Ana tiene una pelota rosa. ¿De qué color es?','ROSA','AZUL','VERDE'],['El conejo come una zanahoria. ¿Qué come?','ZANAHORIA','MANZANA','PAN'],['Danely lee un cuento. ¿Qué lee?','UN CUENTO','UN MAPA','UNA CARTA'],['El sol sale por la mañana. ¿Cuándo sale?','POR LA MAÑANA','POR LA NOCHE','POR LA TARDE'],['El dragón vive en un castillo. ¿Dónde vive?','EN UN CASTILLO','EN EL MAR','EN UNA ESCUELA']];
+
 function shuffle(a){a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
+
 const preview=new URLSearchParams(location.search).get('pruebas')==='1';
+
 let state={done:[],level:0,hits:[]};try{const v=JSON.parse(localStorage.getItem('danely-v215')||'null');if(v&&Array.isArray(v.done)&&Array.isArray(v.hits))state=v}catch{}
+
 let level=Math.max(0,Math.min(49,Number(state.level)||0));
+
 if(!state.bookPets){state.pet=0;state.bookPets=true;}state.practice=state.practice||{};state.recent=state.recent||{};
+
 const rewardBtn=document.createElement('button');rewardBtn.id='rewardBtn';rewardBtn.textContent='🐾 Mascotas y premios';document.body.append(rewardBtn);
+
 const rewardPanel=document.createElement('dialog');rewardPanel.id='rewardPanel';document.body.append(rewardPanel);
+
 const pets=[['Conejito de las 99 noches',0,0xffa8dc],['Robot de los dulces',5,0x9de8ff],['Guardia Galletón',10,0xc58a51],['Tiburón amistoso',20,0x72bde8],['Fantasma de las cosquillas',30,0xece4ff],['Pequeño dragón arcoíris',40,0xb99aff]];
+
 function petPart(g,c,x,y,z){const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c}));m.position.set(x,y,z);pet.add(m);return m;}
+
 function selectPet(i){if(!pets[i]||(!preview&&state.done.length<pets[i][1]))i=0;state.pet=i;while(pet.children.length){const m=pet.children[0];pet.remove(m);m.geometry.dispose();m.material.dispose();}const c=pets[i][2];const S=(r,x,y,z,col=c)=>petPart(new T.SphereGeometry(r,24,16),col,x,y,z);const B=(w,h,d,x,y,z,col=c)=>petPart(new T.BoxGeometry(w,h,d),col,x,y,z);if(i===1){B(.65,.65,.5,0,.55,0);B(.55,.4,.5,0,1.05,0);B(.12,.3,.12,0,1.35,0);S(.1,0,1.55,0,0xffcc55);for(const x of [-.43,.43])B(.18,.5,.2,x,.55,0);}else if(i===2){const cookie=petPart(new T.CylinderGeometry(.48,.48,.22,32),c,0,.65,0);cookie.rotation.x=Math.PI/2;for(const [x,y] of [[-.25,.42],[.24,.8],[0,.98],[.2,.35]])S(.065,x,y,.13,0x593525);}else if(i===3){S(.46,0,.55,0).scale.set(.85,.7,1.5);S(.3,0,.43,.24,0xf4faff).scale.set(1,.55,1);petPart(new T.ConeGeometry(.2,.45,3),c,0,1,0);petPart(new T.ConeGeometry(.27,.45,3),c,0,.55,-.7).rotation.x=-Math.PI/2;}else if(i===4){S(.42,0,.75,0);petPart(new T.CylinderGeometry(.35,.48,.55,24),c,0,.42,0);for(const x of [-.43,.43])S(.18,x,.55,0);}else{S(.4,0,.5,0);for(const x of [-.19,.19]){S(.15,x,.9,0).scale.y=1.7;if(i===5){S(.28,x*2.4,.55,-.1,x<0?0xff9ddd:0x8de8ff).scale.set(1,.8,.25);}}if(i===5)S(.2,0,.45,-.45,0x9ce8b7);}for(const x of [-.16,.16])S(.055,x,i===1?1.08:i===4?.8:.65,i===1?.26:i===2?.15:i===3?.55:.36,0x39264d);save();}
+
 function showRewards(){keys.clear();releaseStick();rewardPanel.replaceChildren();const h=document.createElement('h2');h.textContent='Tesoro mágico';rewardPanel.append(h);const p=document.createElement('p');p.textContent='⭐ '+new Set(state.hits).size+' estrellas · 🏅 '+state.done.length+' medallas de nivel · 🏝️ '+Array.from({length:10},(_,i)=>Array.from({length:5},(_,j)=>i*5+j).every(n=>state.done.includes(n))).filter(Boolean).length+' islas completas';rewardPanel.append(p);pets.forEach(([name,need],i)=>{const b=document.createElement('button');b.disabled=!preview&&state.done.length<need;b.textContent=(b.disabled?'🔒 '+need+' niveles · ':state.pet===i?'✓ ':'')+name;b.onclick=()=>{selectPet(i);showRewards()};rewardPanel.append(b)});const final=document.createElement('p');final.textContent=state.done.length===50?'¡Parque mágico desbloqueado! ¡Disfruta las atracciones!':'Parque mágico del último cuento: '+state.done.length+'/50 niveles.';rewardPanel.append(final);if(preview||state.done.length===50){const b=document.createElement("button");b.textContent="Entrar al parque mágico";b.onclick=enterPark;rewardPanel.append(b);}const close=document.createElement('button');close.textContent='Volver a la aventura';close.onclick=()=>rewardPanel.close();rewardPanel.append(close);if(!rewardPanel.open)rewardPanel.showModal();}
+
 rewardBtn.onclick=showRewards;
+
 function save(){if(preview)return;try{localStorage.setItem('danely-v215',JSON.stringify(state));localStorage.setItem('danely-v214-practice',String(learned))}catch{document.querySelector('#status').textContent='No se pudo guardar el progreso local'}}
+
 function unlocked(n){return preview||n===0||state.done.includes(n-1)||state.done.includes(n)}
+
 function status(){document.querySelector('#status').textContent=(preview?'MODO PRUEBAS · ':'')+'Nivel '+(level+1)+' · Estrellas: '+score+' / 8 · Aciertos: '+learned}
+
 function loadLevel(n){if(inPark){inPark=false;ride='';park.visible=false;worlds.visible=true;parkUI.style.display='none';activeWorld=-1;}level=n;state.level=n;state.hits=Array.isArray(state.hits)?state.hits:[];score=0;stars.forEach((s,i)=>{s.visible=!state.hits.includes(n+':'+i);if(!s.visible)score++});player.position.set(0,0,0);scene.background.setHex([0xb8a5ef,0xf6b5d4,0xa8dcef,0xb6e4c2,0xffd5a3][Math.floor(n/5)%5]);scene.fog.color.copy(scene.background);buildWorld(Math.floor(n/5));save();status()}
+
 const map=document.querySelector('#academyMap');function showMap(){document.querySelector('#mapProgress').textContent=state.done.length+' de 50 niveles completados · '+Object.values(state.practice).filter(x=>x.correct>0).length+' ejercicios distintos acertados';const grid=document.querySelector('#islands');grid.replaceChildren();names.forEach((name,i)=>{const section=document.createElement('section');const h=document.createElement('strong');h.textContent=themes[i]+' · '+name;section.append(h,document.createElement('br'));for(let j=0;j<5;j++){const n=i*5+j,b=document.createElement('button');b.textContent=state.done.includes(n)?'⭐ '+(n+1):unlocked(n)?String(n+1):'🔒 '+(n+1);b.disabled=!unlocked(n);b.onclick=()=>{loadLevel(n);map.close()};section.append(b)}grid.append(section)});keys.clear();releaseStick();map.showModal()}
+
 document.querySelector('#academyBtn').onclick=()=>{if(inPark)leavePark();showMap()};document.querySelector('#mapClose').onclick=()=>map.close();
+
 const voiceBox=document.createElement('details');voiceBox.id='voiceSettings';voiceBox.innerHTML='<summary>🔊 Voz</summary><label>Voz <select id="voiceChoice"><option value="">Automática</option></select></label><br><label>Velocidad <input id="voiceRate" type="range" min="0.55" max="0.95" step="0.05" value="0.7"></label>';document.body.append(voiceBox);const voiceChoice=document.querySelector('#voiceChoice');function refreshVoices(){if(!('speechSynthesis' in window))return;const selected=voiceChoice.value;voiceChoice.replaceChildren(new Option('Automática',''));speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('es')).forEach(v=>voiceChoice.add(new Option(v.name,v.voiceURI)));voiceChoice.value=selected;}if('speechSynthesis' in window){refreshVoices();speechSynthesis.addEventListener('voiceschanged',refreshVoices);}
+
 function speak(s){if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(s);u.lang='es-MX';u.rate=Number(document.querySelector('#voiceRate').value);const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.voiceURI===voiceChoice.value)||voices.find(v=>v.lang.toLowerCase()==='es-mx')||voices.find(v=>v.lang.startsWith('es'));if(voice)u.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(u)}
+
 function celebrate(big=false){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const layer=document.createElement('div');layer.id='celebrate';layer.setAttribute('aria-hidden','true');document.body.append(layer);for(let i=0;i<(big?55:15);i++){const e=document.createElement('span');e.textContent=['⭐','✨','🎉','💖'][i%4];e.style.left=(Math.random()*100)+'%';e.style.animationDelay=(Math.random()*.45)+'s';layer.append(e);}setTimeout(()=>layer.remove(),2400);}
+
 function challenge(s,i){pending=s;keys.clear();releaseStick();const island=Math.floor(level/5),pool=groups[island],recent=state.recent[level]||[];let candidates=pool.filter(x=>!recent.slice(-3).includes(x));if(!candidates.length)candidates=pool;const weighted=candidates.flatMap(x=>Array(1+Math.min(8,Math.max(0,(state.practice[x]?.errors||0)-(state.practice[x]?.correct||0)))).fill(x));let correct=weighted[Math.floor(Math.random()*weighted.length)],prompt='Escucha y encuentra lo que oyes',audio=correct,opts=shuffle([correct,...shuffle(pool.filter(x=>x!==correct)).slice(0,level%5>=3?3:2)]);if(island===9&&i%2===1){const q=comprehension[(i+level)%comprehension.length];[prompt,correct]=q;audio=prompt;opts=shuffle(q.slice(1));}else if(island>=5&&island<=6&&i%3===1){prompt='¿Con qué letra comienza '+correct+'?';audio=prompt;correct=correct[0];opts=shuffle([correct,...shuffle(['M','P','S','L','T','C','D','H','E'].filter(x=>x!==correct)).slice(0,2)]);}const skill=audio;state.recent[level]=[...recent,audio].slice(-5);const record=state.practice[skill]||(state.practice[skill]={errors:0,correct:0});document.querySelector('#question').textContent=prompt;document.querySelector('#feedback').textContent='';const answers=document.querySelector('#answers');answers.replaceChildren();let missed=false;opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(o!==correct){missed=true;record.errors++;save();b.disabled=true;document.querySelector('#feedback').textContent='¡Tú puedes! Escucha otra vez.';speak(audio);return}if(!pending)return;record.correct++;celebrate(score===7);if(!missed)record.errors=Math.max(0,record.errors-1);pending.visible=false;pending=null;score++;learned++;state.hits.push(level+':'+i);if(score===8&&!state.done.includes(level))state.done.push(level);save();status();dialog.close();if(score===8){showMap();document.querySelector('#mapProgress').textContent='🎉 ¡Nivel completado! '+state.done.length+' de 50 niveles. ¡Ganaste 8 estrellas!';speak('¡Felicidades! Nivel completado.')}};answers.append(b)});document.querySelector('#hear').onclick=()=>speak(audio);dialog.showModal();speak(audio)}document.querySelector('#closeMission').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{pending=null;player.position.z=Math.min(8,player.position.z+1.2);keys.clear();releaseStick()});
+
 const fileInput=document.querySelector('#avatarFile');fileInput.multiple=true;const closet=document.createElement('div');closet.id='closet';fileInput.after(closet);let db;function renderCloset(items){closet.replaceChildren();items.forEach(item=>{const b=document.createElement('button');b.className='thumb';const img=document.createElement('img');img.src=item.data;img.alt=item.name;b.append(img);b.onclick=()=>{applyOutfit(item.data);try{localStorage.setItem('danely-outfit-selected',item.name)}catch{}};closet.append(b)})}function applyOutfit(data){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=32;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,32,32);const px=ctx.getImageData(0,0,32,32).data;let r=0,g=0,b=0,n=0;for(let i=0;i<px.length;i+=4){if(px[i+3]>180&&Math.max(px[i],px[i+1],px[i+2])-Math.min(px[i],px[i+1],px[i+2])>45){r+=px[i];g+=px[i+1];b+=px[i+2];n++}}if(n)shirt.material.color.setRGB(r/n/255,g/n/255,b/n/255,T.SRGBColorSpace);};img.src=data}
+
 function refreshCloset(restore=false){if(!db)return;const r=db.transaction('outfits').objectStore('outfits').getAll();r.onsuccess=()=>{renderCloset(r.result);if(restore){let selected;try{selected=localStorage.getItem('danely-outfit-selected')}catch{}const item=r.result.find(x=>x.name===selected);if(item)applyOutfit(item.data)}}}
+
 try{const req=indexedDB.open('danely-private-closet',1);req.onupgradeneeded=()=>req.result.createObjectStore('outfits',{keyPath:'name'});req.onsuccess=()=>{db=req.result;refreshCloset(true)}}catch{}
+
 fileInput.onchange=async()=>{const items=[];for(const f of Array.from(fileInput.files).slice(0,20)){if(!['image/png','image/gif','image/webp','image/jpeg'].includes(f.type)||f.size>10000000)continue;const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});items.push({name:f.name,data})}if(!items.length)return;applyOutfit(items[0].data);try{localStorage.setItem('danely-outfit-selected',items[0].name)}catch{}if(db){const tx=db.transaction('outfits','readwrite');items.forEach(item=>tx.objectStore('outfits').put(item));tx.oncomplete=()=>refreshCloset();tx.onerror=()=>renderCloset(items)}else renderCloset(items)};document.querySelector('#clearAvatar').onclick=()=>{shirt.material.color.setHex(0xf58bbd);try{localStorage.removeItem('danely-outfit-selected')}catch{}};
 
 // Decorative floating gardens beyond the playable factory.
+
 for(let i=0;i<7;i++){const a=i*2.399;const x=Math.cos(a)*19,z=Math.sin(a)*19;const base=mesh(new T.CylinderGeometry(2.6,1.1,1.8,12),0x9674c9,x,-1.2,z);mesh(new T.CylinderGeometry(2.65,2.6,.22,24),0x9ce0c8,x,-.2,z);for(let j=0;j<3;j++){const xx=x+(j-1)*1.2;mesh(new T.CylinderGeometry(.12,.2,1.5,10),0xb47a96,xx,.65,z);const crown=ball(.8,[0xf9a6d5,0xc9a9ff,0x8de8d2][j],xx,1.65,z);crown.scale.y=1.35;} }
+
 const rimLight=new T.DirectionalLight(0xffbde9,1.3);rimLight.position.set(-8,6,-9);scene.add(rimLight);
+
 const keys=new Set();const norm=k=>({ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[k]||k.toLowerCase());addEventListener('keydown',e=>{let k=norm(e.key);if(['w','a','s','d',' '].includes(k)){e.preventDefault();keys.add(k)}});addEventListener('keyup',e=>keys.delete(norm(e.key)));addEventListener('blur',()=>keys.clear());const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let joyX=0,joyY=0,activePointer=null;function moveStick(e){const r=stick.getBoundingClientRect(),limit=(r.width-knob.offsetWidth)/2;let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const d=Math.hypot(x,y);if(d>limit){x*=limit/d;y*=limit/d;}joyX=x/limit;joyY=y/limit;knob.style.transform=`translate(${x}px,${y}px)`;}function releaseStick(){activePointer=null;joyX=joyY=0;knob.style.transform='';}stick.onpointerdown=e=>{if(activePointer!==null)return;activePointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e);};stick.onpointermove=e=>{if(e.pointerId===activePointer)moveStick(e);};stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===activePointer)releaseStick();};addEventListener('blur',releaseStick);let vy=0,score=0,last=0;function jump(){if(player.position.y<=.001)vy=6;}document.querySelector('#jump').onpointerdown=e=>{e.preventDefault();jump();};
 
 const park=new T.Group();scene.add(park);park.visible=false;
+
 const pb=(w,h,d,c,x,y,z)=>shape(park,new T.BoxGeometry(w,h,d),c,x,y,z);
+
 const ps=(r,c,x,y,z)=>orb(park,c,x,y,z,r,r,r);
+
 const wheel=new T.Group();park.add(wheel);wheel.position.set(-6,4,-5);
+
 shape(wheel,new T.TorusGeometry(3,.12,12,64),0xffd568,0,0,0);
+
 const cabins=[];for(let i=0;i<8;i++){let a=i*Math.PI/4;const spoke=shape(wheel,new T.BoxGeometry(.09,3,.09),0xffffff,Math.sin(a)*1.5,Math.cos(a)*1.5,0);spoke.rotation.z=-a;const cabin=new T.Group();wheel.add(cabin);cabin.position.set(Math.sin(a)*3,Math.cos(a)*3,0);shape(cabin,new T.BoxGeometry(.8,.55,.65),palette[i%4],0,0,0);cabins.push(cabin);}
+
 pb(.35,4,.5,0xcda0ed,-7.2,2,-5);pb(.35,4,.5,0xcda0ed,-4.8,2,-5);
+
 const track=new T.CatmullRomCurve3([[1,1,-2],[4,4,-5],[8,6,-5],[9,2,0],[5,1,3],[1,3,2]].map(v=>new T.Vector3(...v)),true);
+
 shape(park,new T.TubeGeometry(track,120,.12,10,true),0xff79ba,0,0,0);const car=pb(.85,.55,1.2,0xffd568,0,0,0);
+
 for(let i=0;i<12;i++){const v=track.getPoint(i/12);pb(.12,v.y,.12,0xd3b3ff,v.x,v.y/2,v.z);}
+
 for(const x of [-2,2]){pb(1.4,3,1.4,0xf5a8db,x,1.5,-7);shape(park,new T.ConeGeometry(1,1.7,12),0x9262d9,x,3.7,-7);}pb(3,2,1.4,0xf6c5ec,0,1,-7);
+
 shape(park,new T.CylinderGeometry(2,2,.12,48),0x68d7ed,-6,.12,5);const shark=orb(park,0x74b9e8,-6,.5,5,.4,.35,.8);shape(park,new T.ConeGeometry(.2,.5,3),0x74b9e8,-6,.95,5);
+
 for(let i=0;i<4;i++){pb(1,1.4,1,palette[i],3+i*1.7,.7,6);ps(.65,0xffc5df,3+i*1.7,1.7,6);}
+
 let inPark=false,ride='',rideStart=0;const parkUI=document.createElement('div');parkUI.style.cssText='position:fixed;top:35%;right:12px;z-index:8;display:none;max-width:180px';document.body.append(parkUI);
-function parkButton(label,fn){const b=document.createElement('button');b.textContent=label;b.style.cssText='display:block;margin:6px;width:100%';b.onclick=fn;parkUI.append(b);}
-function enterPark(){if(!preview&&state.done.length!==50)return;rewardPanel.close();inPark=true;park.visible=true;worlds.visible=false;[...factoryObjects,...factoryExtra,...stars].forEach(o=>o.visible=false);player.position.set(0,0,3);parkUI.style.display='block';celebrate(true);document.querySelector('h1').textContent='El gran sueño · V22.5';}
+
+function parkButton(label,fn){const b=document.createElement('button');b.textContent=label;b.style.cssText='position:static;display:block;margin:6px;width:100%';b.onclick=fn;parkUI.append(b);}
+
+function enterPark(){if(!preview&&state.done.length!==50)return;rewardPanel.close();inPark=true;park.visible=true;worlds.visible=false;[...factoryObjects,...factoryExtra,...stars].forEach(o=>o.visible=false);player.position.set(0,0,3);parkUI.style.display='block';celebrate(true);launchFireworks();document.querySelector('h1').textContent='El gran sueño · V22.6';}
+
 function leavePark(){inPark=false;ride='';park.visible=false;worlds.visible=true;parkUI.style.display='none';activeWorld=-1;loadLevel(level);}
-parkButton('🎡 Subir a la rueda',()=>{ride='wheel';rideStart=performance.now()});parkButton('🎢 Subir a la montaña',()=>{ride='car';rideStart=performance.now()});parkButton('Bajar',()=>{ride='';player.position.set(0,0,3)});parkButton('🎓 Diploma',()=>{const w=window.open('','_blank');if(w){w.document.write('<title>Diploma de lectura</title><h1 style="text-align:center;color:purple">Diploma de lectura</h1><h2 style="text-align:center">¡Felicidades, Danely!</h2><p style="text-align:center">Completaste los 50 niveles de la academia mágica.</p><p style="text-align:center">Por tu esfuerzo, imaginación y dedicación al aprender a leer.</p><h3 style="text-align:center">El multiverso de Danely y Chuy Mine</h3>');if(preview){w.document.body.insertAdjacentHTML('afterbegin','<h2 style="color:red;text-align:center">VISTA PREVIA — SIN VALIDEZ</h2>');}w.document.close();w.print();}});parkButton('Volver a las islas',leavePark);
-function animatePark(t){if(!inPark)return;wheel.rotation.z=t*.00035;cabins.forEach(c=>c.rotation.z=-wheel.rotation.z);const v=track.getPoint((t*.00012)%1);car.position.copy(v);car.lookAt(track.getPoint((t*.00012+.005)%1));shark.position.x=-6+Math.sin(t*.001)*1.2;if(ride){const pos=ride==='wheel'?cabins[0].getWorldPosition(new T.Vector3()):car.position;player.position.copy(pos);player.position.y+=.4;if(t-rideStart>20000){ride='';player.position.set(0,0,3);}}}
+
+parkButton('🎡 Subir a la rueda',()=>{ride='wheel';rideStart=performance.now()});parkButton('🎢 Subir a la montaña',()=>{ride='car';rideStart=performance.now()});parkButton('Bajar',()=>{ride='';player.position.set(0,0,3)});parkButton('🎓 Diploma',()=>{const w=window.open('','_blank');if(w){w.document.write('<title>Diploma de lectura</title><style>body{font-family:Georgia,serif;text-align:center;border:8px double #9360bd;padding:50px;margin:24px;color:#502a80}h1{font-size:38px}h2{font-size:30px}p{font-size:20px}@page{size:landscape;margin:12mm}</style><h1 style="text-align:center;color:purple">Diploma de lectura</h1><h2 style="text-align:center">¡Felicidades, Danely!</h2><p style="text-align:center">Completaste los 50 niveles de la academia mágica.</p><p style="text-align:center">Por tu esfuerzo, imaginación y dedicación al aprender a leer. Que cada palabra sea el comienzo de una nueva aventura.</p><h3 style="text-align:center">El multiverso de Danely y Chuy Mine</h3>');if(preview){w.document.body.insertAdjacentHTML('afterbegin','<h2 style="color:red;text-align:center">VISTA PREVIA — SIN VALIDEZ</h2>');}w.document.close();w.print();}});parkButton('Volver a las islas',leavePark);
+
+const fireCount=180, firePos=new Float32Array(fireCount*3), fireColors=new Float32Array(fireCount*3);
+
+const fireGeo=new T.BufferGeometry();fireGeo.setAttribute('position',new T.BufferAttribute(firePos,3));fireGeo.setAttribute('color',new T.BufferAttribute(fireColors,3));
+
+const firework=new T.Points(fireGeo,new T.PointsMaterial({size:.15,vertexColors:true,transparent:true,opacity:.9,depthWrite:false}));park.add(firework);firework.frustumCulled=false;firework.visible=false;
+
+let fireStart=-Infinity;const fireDirs=Array.from({length:fireCount},()=>new T.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(1.5+Math.random()*2));
+
+function launchFireworks(){if(!inPark||matchMedia('(prefers-reduced-motion: reduce)').matches)return;fireStart=performance.now();firework.visible=true;}
+
+function updateFireworks(t){const elapsed=(t-fireStart)/1000;if(elapsed>8||!inPark){firework.visible=false;return;}for(let i=0;i<fireCount;i++){const group=Math.floor(i/60),age=(elapsed+group*.7)%2.4,d=fireDirs[i],j=i*3;firePos[j]=(group-1)*4+d.x*age;firePos[j+1]=7+group%2+d.y*age-.45*age*age;firePos[j+2]=-6+d.z*age;const c=new T.Color([0xff83cf,0xffdf70,0x80eaff][group]);const fade=Math.max(.08,1-age/2.4);fireColors[j]=c.r*fade;fireColors[j+1]=c.g*fade;fireColors[j+2]=c.b*fade;}fireGeo.attributes.position.needsUpdate=true;fireGeo.attributes.color.needsUpdate=true;}
+
+parkButton('🎆 Celebrar otra vez',()=>{celebrate(true);launchFireworks()});
+
+function animatePark(t){if(!inPark)return;updateFireworks(t);wheel.rotation.z=t*.00035;cabins.forEach(c=>c.rotation.z=-wheel.rotation.z);const v=track.getPoint((t*.00012)%1);car.position.copy(v);car.lookAt(track.getPoint((t*.00012+.005)%1));shark.position.x=-6+Math.sin(t*.001)*1.2;if(ride){const pos=ride==='wheel'?cabins[0].getWorldPosition(new T.Vector3()):car.position;player.position.copy(pos);player.position.y+=.4;if(t-rideStart>20000){ride='';player.position.set(0,0,3);}}}
 
 if(preview){const banner=document.createElement('div');banner.style.cssText='position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:20;background:#47206f;color:white;padding:8px;border-radius:12px;text-align:center';banner.textContent='PRUEBAS · No guarda avances ';const exit=document.createElement('a');exit.textContent='Salir';exit.href=location.pathname;exit.style.color='white';banner.append(exit);document.body.append(banner);fileInput.disabled=true;closet.style.pointerEvents='none';document.querySelector('#clearAvatar').disabled=true;}
+
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});selectPet(Number(state.pet)||0);loadLevel(level);renderer.setAnimationLoop(t=>{const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(dialog.open||map.open||rewardPanel.open){renderer.render(scene,camera);return;}let dx=Number(keys.has('d'))-Number(keys.has('a')),dz=Number(keys.has('s'))-Number(keys.has('w'));dx+=joyX;dz+=joyY;const inputLength=Math.hypot(dx,dz);if(inputLength>.08){const forward=new T.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new T.Vector3().crossVectors(forward,new T.Vector3(0,1,0));const direction=right.multiplyScalar(dx).addScaledVector(forward,-dz);dx=direction.x;dz=direction.z;const len=Math.max(1,Math.hypot(dx,dz));let nx=T.MathUtils.clamp(player.position.x+dx/len*4*dt,-10,10),nz=T.MathUtils.clamp(player.position.z+dz/len*4*dt,-8,8);if(![-6,0,6].some(x=>Math.abs(nx-x)<1.8&&Math.abs(nz+4)<1.4)){player.position.x=nx;player.position.z=nz;}player.rotation.y+=Math.atan2(Math.sin(Math.atan2(dx,dz)-player.rotation.y),Math.cos(Math.atan2(dx,dz)-player.rotation.y))*Math.min(1,dt*14);body.position.y=Math.abs(Math.sin(t*.012))*.06;legs.forEach((l,i)=>l.rotation.x=Math.sin(t*.012+i*Math.PI)*.55);arms.forEach((l,i)=>l.rotation.x=-Math.sin(t*.012+i*Math.PI)*.45);}else{body.position.y=Math.sin(t*.003)*.025;[...legs,...arms].forEach(l=>l.rotation.x=0)}if(keys.has(' '))jump();vy-=15*dt;player.position.y=Math.max(0,player.position.y+vy*dt);if(!player.position.y)vy=0;else{legs.forEach(l=>l.rotation.x=-.35);arms.forEach(l=>l.rotation.x=-.85);}pet.position.lerp(new T.Vector3(player.position.x+1.2,Math.sin(t*.005)*.12+.12,player.position.z+.8),Math.min(1,dt*4));pet.rotation.y=player.rotation.y;rollers.forEach(r=>r.rotation.z+=dt);stars.forEach((s,i)=>{if(!s.visible)return;s.rotation.y=t*.001+i;s.position.y=1.2+Math.sin(t*.002+i)*.2;if(Math.hypot(s.position.x-player.position.x,s.position.z-player.position.z)<.8){if(!dialog.open)challenge(s,i);}});animatePark(t);const target=new T.Vector3(player.position.x,player.position.y+1.5,player.position.z);const shift=target.sub(controls.target).multiplyScalar(Math.min(1,dt*5));controls.target.add(shift);camera.position.add(shift);movingCandy.forEach(o=>o.c.position.copy(o.path.getPoint((t*.00016+o.phase)%1)));beltCandy.forEach(o=>{o.c.position.z=-2.3+((t*.0003+o.phase)%1)*1.8;o.c.rotation.x=t*.003;});sparkles.forEach(o=>{o.c.position.y=o.y+Math.sin(t*.001+o.a)*.35;});portal.material.emissiveIntensity=.7+Math.sin(t*.002)*.25;controls.update();renderer.render(scene,camera)});}catch(e){document.querySelector('#status').textContent='No se pudo iniciar el motor 3D: '+e.message;}
+
 </script></body></html>
