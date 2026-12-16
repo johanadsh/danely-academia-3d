@@ -8,7 +8,7 @@
 
 <meta name="theme-color" content="#1b1840"><meta name="description" content="Academia de lectura interactiva: una aventura 2D para aprender jugando.">
 
-<title>Academia Mágica de Danely y Chuy · V4</title>
+<title>Academia Mágica de Danely y Chuy · V4.1</title>
 
 <style>
 
@@ -636,9 +636,13 @@ function updateUI(){
 
 function loadWorld(i,repeat=false){resetJoystick();if(!isUnlocked(i)){notify("Completa el mundo anterior para desbloquearlo.");return;}world=i;save.world=i;current=levels[i];mapMode=false;player={x:120,y:floor,vx:0,vy:0,face:1,grounded:true};camera=0;stageCoin=0;practice=repeat;practiceActivities=[0,0,0];keys={left:false,right:false,jump:false};closeModal();$("welcome").hidden=true;saveGame();updateUI();}
 
-function openModal(content){resetJoystick();modalOpen=true;keys.left=keys.right=keys.jump=false;player.vx=0;$("overlay").hidden=false;$("modal").innerHTML=content;requestAnimationFrame(()=>{const b=$("modal").querySelector("button");b?.focus({preventScroll:true});});}
+let quizAdvanceTimer=null;
 
-function closeModal(){const wasOpen=modalOpen;modalOpen=false;$("overlay").hidden=true;quiz=null;window.speechSynthesis?.cancel();if(wasOpen&&document.activeElement?.closest("#overlay"))$("missionButton").focus({preventScroll:true});}
+function cancelQuizAdvance(){if(quizAdvanceTimer!==null){clearTimeout(quizAdvanceTimer);quizAdvanceTimer=null;}}
+
+function openModal(content){cancelQuizAdvance();resetJoystick();modalOpen=true;keys.left=keys.right=keys.jump=false;player.vx=0;$("overlay").hidden=false;$("modal").innerHTML=content;requestAnimationFrame(()=>{const b=$("modal").querySelector("button");b?.focus({preventScroll:true});});}
+
+function closeModal(){cancelQuizAdvance();const wasOpen=modalOpen;modalOpen=false;$("overlay").hidden=true;quiz=null;window.speechSynthesis?.cancel();if(wasOpen&&document.activeElement?.closest("#overlay"))$("missionButton").focus({preventScroll:true});}
 
 function showMap(){resetJoystick();closeModal();mapMode=true;keys.left=keys.right=keys.jump=false;updateUI();}
 
@@ -696,7 +700,7 @@ function openQuiz(idx){
 
  quiz={idx,step,q:group[step],answered:false,assembled:[]};const q=quiz.q;
 
- openModal('<button class="modal-close" data-close aria-label="Cerrar reto">×</button><div class="quiz-mark">✦ RETO '+(idx+1)+' DE 3 · ACTIVIDAD '+(step+1)+' DE '+group.length+'</div><h2 id="modalTitle">'+html(q.prompt)+'</h2>'+(q.story?'<div class="story-card">'+html(q.story)+'</div>':'')+'<div class="quiz-art '+(q.word?"word":q.storyImage?"story":"")+'">'+(q.storyImage?'<img class="story-image" src="'+asset(q.storyImage)+'" alt="Escena del cuento">':html(q.art))+'</div><button class="quiz-listen" id="quizListen">🔊 Escuchar '+(q.listen?"sonido y consigna":q.story?"texto y pregunta":"pregunta")+'</button>'+(q.listen?'<button class="quiz-listen" id="quizHint">💡 Ver pista</button>':"")+(q.build?'<div class="build-slots" id="buildSlots">'+q.build.map(()=>'<span class="build-slot">?</span>').join("")+'</div>':'')+'<div class="quiz-options">'+q.options.map((v,i)=>'<button class="option" data-answer="'+i+'">'+html(v)+'</button>').join("")+'</div><div class="feedback" id="feedback" role="status">'+(q.build?"Toca las "+(q.buildLabel||"sílabas")+" en el orden correcto.":"Elige la respuesta correcta.")+'</div><button id="quizNext" class="primary-btn" hidden>Continuar</button>');
+ openModal('<button class="modal-close" data-close aria-label="Cerrar reto">×</button><div class="quiz-mark">✦ RETO '+(idx+1)+' DE 3 · ACTIVIDAD '+(step+1)+' DE '+group.length+'</div><h2 id="modalTitle">'+html(q.prompt)+'</h2>'+(q.story?'<div class="story-card">'+html(q.story)+'</div>':'')+'<div class="quiz-art '+(q.word?"word":q.storyImage?"story":"")+'">'+(q.storyImage?'<img class="story-image" src="'+asset(q.storyImage)+'" alt="Escena del cuento">':html(q.art))+'</div><button class="quiz-listen" id="quizListen">🔊 Escuchar '+(q.listen?"sonido y consigna":q.story?"texto y pregunta":"pregunta")+'</button>'+(q.listen?'<button class="quiz-listen" id="quizHint">💡 Ver pista</button>':"")+(q.build?'<div class="build-slots" id="buildSlots">'+q.build.map(()=>'<span class="build-slot">?</span>').join("")+'</div>':'')+'<div class="quiz-options">'+q.options.map((v,i)=>'<button class="option" data-answer="'+i+'">'+html(v)+'</button>').join("")+'</div><div class="feedback" id="feedback" role="status">'+(q.build?"Toca las "+(q.buildLabel||"sílabas")+" en el orden correcto.":"Elige la respuesta correcta.")+'</div>');
 
  $("welcome").hidden=true;speakQuestion(q);
 
@@ -730,9 +734,31 @@ function finishQuestion(btn){
 
  $("feedback").textContent=practice?(portalDone?"¡Portal practicado!":"¡Excelente! ¡Lo lograste!"):(portalDone?"¡Portal completado! +1 estrella y +5 monedas":"¡Excelente! +5 monedas");
 
- $("feedback").classList.add("good");$("quizNext").textContent=portalDone?"Continuar aventura":"Siguiente actividad";$("quizNext").hidden=false;
+ $("feedback").classList.add("good");
 
  tone();speak(portalDone?"¡Portal completado!":"¡Excelente!");if(portalDone)burst();
+
+ // Avanza sin botón, solo cuando la actividad está completa.
+
+ const completedQuiz=quiz;
+
+ const completedWorld=world;
+
+ cancelQuizAdvance();
+
+ quizAdvanceTimer=setTimeout(()=>{
+
+  quizAdvanceTimer=null;
+
+  if(!modalOpen||quiz!==completedQuiz||world!==completedWorld||!completedQuiz.answered)return;
+
+  if(!progressArr()[idx])openQuiz(idx);
+
+  else if(nextIndex()===-1)showReward();
+
+  else closeModal();
+
+ },portalDone?1800:1300);
 
 }
 
@@ -762,7 +788,7 @@ $("listenButton").onclick=()=>{if(!save.sound){save.sound=true;saveGame();update
 
 $("soundButton").onclick=()=>{save.sound=!save.sound;if(!save.sound)window.speechSynthesis?.cancel();else tone();saveGame();updateUI();notify(save.sound?"Sonido activado":"Sonido desactivado");};
 
-$("helpButton").onclick=()=>openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><div class="quiz-mark">TU AVENTURA</div><h2 id="modalTitle">¿Cómo jugar?</h2><p>Arrastra el joystick a la izquierda o derecha, o usa las flechas del teclado para caminar. Pulsa espacio o SALTAR para subir a las plataformas y recoger monedas.</p><p>Acércate al portal mágico y pulsa E o ACTUAR. Completa todas las actividades de los tres portales para desbloquear un nuevo mundo. Hay 100 en total, comenzando con M y T, después S, L y D. El repaso de vocales es opcional. Puedes usar Resolver reto para hacerlo sin caminar.</p><p>Las estrellas, monedas y mundos desbloqueados se guardan en este navegador.</p><button class="primary-btn" data-close>¡A jugar!</button>');
+$("helpButton").onclick=()=>openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><div class="quiz-mark">TU AVENTURA</div><h2 id="modalTitle">¿Cómo jugar?</h2><p>Arrastra el joystick a la izquierda o derecha, o usa las flechas del teclado para caminar. Pulsa espacio o SALTAR para subir a las plataformas y recoger monedas.</p><p>Acércate al portal mágico y pulsa E o ACTUAR. Completa todas las actividades de los tres portales para desbloquear un nuevo mundo. Hay 100 en total, comenzando con M y T, después S, L y D. El repaso de vocales es opcional. Después de responder correctamente, la siguiente actividad aparece sola. Puedes usar Resolver reto para hacerlo sin caminar.</p><p>Las estrellas, monedas y mundos desbloqueados se guardan en este navegador.</p><button class="primary-btn" data-close>¡A jugar!</button>');
 
 $("settingsButton").onclick=()=>openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><h2 id="modalTitle">Ajustes</h2><p>Tu progreso de esta ruta de lectura se guarda en este navegador.</p><button class="secondary" id="resetConfirm">Reiniciar toda la aventura</button><br><button class="primary-btn" data-close>Volver al juego</button>');
 
@@ -786,25 +812,13 @@ document.addEventListener("click",e=>{
 
  if(b.hasAttribute("data-answer"))answer(Number(b.dataset.answer),b);
 
- if(b.id==="quizListen"&&quiz){if(!save.sound){save.sound=true;saveGame();updateUI();}speakQuestion(quiz.q,true);}
+ if(b.id==="quizListen"&&quiz&&!quiz.answered){if(!save.sound){save.sound=true;saveGame();updateUI();}speakQuestion(quiz.q,true);}
 
  if(b.id==="quizHint"&&quiz&&!quiz.answered){$("feedback").textContent=quiz.q.hint;if(save.sound)speak(quiz.q.hint);}
 
  if(b.id==="vowelReviewButton")showVowelReview();
 
  if(b.hasAttribute("data-review-vowel")&&vowelExamples[b.dataset.reviewVowel]){if(!save.sound){save.sound=true;saveGame();updateUI();}const example=vowelExamples[b.dataset.reviewVowel];$("vowelFeedback").textContent=example;speak(example);}
-
- if(b.id==="quizNext"&&quiz?.answered){
-
-  const idx=quiz.idx;
-
-  if(!progressArr()[idx])openQuiz(idx);
-
-  else if(nextIndex()===-1)showReward();
-
-  else closeModal();
-
- }
 
  if(b.id==="nextWorld"){const i=Math.min(5,world+1);loadWorld(i,save.completed[i].every(Boolean));}
 
