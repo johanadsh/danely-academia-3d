@@ -8,7 +8,7 @@
 
 <meta name="theme-color" content="#1b1840"><meta name="description" content="Academia de lectura interactiva: una aventura 2D para aprender jugando.">
 
-<title>Academia Mágica de Danely y Chuy · V3</title>
+<title>Academia Mágica de Danely y Chuy · V4</title>
 
 <style>
 
@@ -102,6 +102,12 @@ body{background:radial-gradient(ellipse at 60% 20%,#44296b 0,transparent 50%),ra
 @media(max-width:500px){.joystick{width:82px;height:82px}.game-bottom .control.action,.game-bottom .control.jump{width:56px;height:56px;font-size:23px}.game-bottom .control small{font-size:8px}.game-bottom .action-controls{gap:7px}.stick-arrow{font-size:21px}}
 
 
+
+.vowel-review-btn{border-top:1px solid var(--line);margin-top:9px;padding-top:10px!important;color:#f5d3fa!important}.vowel-feedback{font-size:22px;font-weight:800;color:var(--gold);min-height:32px;text-align:center}.vowel-options{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}.vowel-options .option{font-size:26px;min-width:0;padding:12px 3px}@media(max-width:500px){.vowel-options .option{font-size:20px}}
+
+
+.wardrobe-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 8px}.wardrobe-tab{border:1px solid #ac80d0;background:#3e2a67;border-radius:12px;padding:10px 4px;font-weight:800;color:#fff}.wardrobe-tab.active{background:linear-gradient(#a85dd8,#6944bc);border-color:#ffe6a6;box-shadow:0 2px 10px #e3baff55}.wardrobe-selected{display:grid;grid-template-columns:45px 1fr 45px 1fr;gap:8px;align-items:center;text-align:left;background:#1b1639;border:1px solid #a277c8;border-radius:14px;padding:8px}.wardrobe-selected img{height:58px;width:45px;object-fit:contain}.wardrobe-selected b,.wardrobe-selected small{display:block}.wardrobe-selected small{color:#dcc6ed;font-size:11px;line-height:1.2}.wardrobe-grid{grid-template-columns:repeat(4,minmax(0,1fr));max-height:45vh;overflow:auto;padding:4px 5px 8px;overscroll-behavior:contain}.wardrobe-grid .avatar-card img{height:103px}.wardrobe-grid .avatar-card small{min-height:2.5em}.wardrobe-hint{font-size:13px!important;margin:8px 0!important}.chosen{color:#fff5aa;font-size:10px}.scene-card img{object-fit:cover!important;border-radius:8px}.auto-world{height:103px;display:grid;place-items:center;font-size:60px;color:#fce7a0}.wardrobe-grid .avatar-card{min-height:155px}.wardrobe-grid .scene-card b{font-size:12px}.wardrobe-grid .scene-card small{min-height:0}@media(max-width:520px){.wardrobe-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:39vh}.wardrobe-tab{font-size:11px}.wardrobe-grid .avatar-card img{height:76px}.wardrobe-grid .avatar-card{min-height:125px}.auto-world{height:76px}.wardrobe-selected{grid-template-columns:35px 1fr 35px 1fr;gap:4px}.wardrobe-selected img{width:35px;height:43px}.wardrobe-selected b{font-size:11px}}
+
 </style>
 
 </head>
@@ -112,11 +118,11 @@ body{background:radial-gradient(ellipse at 60% 20%,#44296b 0,transparent 50%),ra
 
 <header class="topbar">
 
- <div class="brand"><div class="brand-icon"><img id="brandAvatar" alt="" data-academia-art="dane-idle.webp"></div><div><div class="brand-name">Danely <span>y Chuy</span></div><div class="brand-sub">ACADEMIA MÁGICA</div></div></div>
+ <div class="brand"><div class="brand-icon"><img id="brandAvatar" alt="" data-academia-art="dane-idle.webp"></div><div><div class="brand-name">Danely <span>y Chuy</span></div><div class="brand-sub">ACADEMIA MÁGICA · V4</div></div></div>
 
  <div class="top-progress"><div class="top-progress-label"><span>Tu aventura</span><strong id="percent">0%</strong></div><div class="track"><div id="progressFill"></div></div></div>
 
- <div class="inventory"><div class="stat"><span class="star">★</span><strong id="starCount">0</strong></div><div class="stat"><span class="coinIcon">✦</span><strong id="coinCount">0</strong></div><button class="icon-btn" id="soundButton" title="Activar o desactivar sonido" aria-label="Desactivar sonido">♫</button><button class="icon-btn wardrobe" id="characterButton" title="Elegir personaje" aria-label="Elegir personaje">👚</button><button class="icon-btn gear" id="settingsButton" title="Ajustes" aria-label="Ajustes">⚙</button></div>
+ <div class="inventory"><div class="stat"><span class="star">★</span><strong id="starCount">0</strong></div><div class="stat"><span class="coinIcon">✦</span><strong id="coinCount">0</strong></div><button class="icon-btn" id="soundButton" title="Activar o desactivar sonido" aria-label="Desactivar sonido">♫</button><button class="icon-btn wardrobe" id="characterButton" title="Personajes, compañeros y escenarios" aria-label="Personajes, compañeros y escenarios">👚</button><button class="icon-btn gear" id="settingsButton" title="Ajustes" aria-label="Ajustes">⚙</button></div>
 
 </header>
 
@@ -124,15 +130,15 @@ body{background:radial-gradient(ellipse at 60% 20%,#44296b 0,transparent 50%),ra
 
 <section class="game-side">
 
- <div class="world-header"><div><div class="crumb">EL MUNDO MÁGICO DE DANELY<span class="crumb-divider">/</span> <span id="worldNum">MUNDO 1</span></div><h1 id="worldTitle">Isla de las vocales</h1></div><button class="map-btn" id="mapButton"><span>🗺</span> Mapa de mundos</button></div>
+ <div class="world-header"><div><div class="crumb">EL MUNDO MÁGICO DE DANELY<span class="crumb-divider">/</span> <span id="worldNum">MUNDO 1</span></div><h1 id="worldTitle">Isla de M y T</h1></div><button class="map-btn" id="mapButton"><span>🗺</span> Mapa de mundos</button></div>
 
  <div class="stage" id="stage">
 
-  <div class="map-screen" id="mapScreen"><img class="map-art" data-academia-art="map.webp" alt="Mapa de seis islas mágicas"><div class="map-vignette"></div><div class="map-route" id="mapNodes"></div><div class="map-note"><span>✦</span> Elige una isla para comenzar tu aventura</div></div><canvas id="canvas" width="1100" height="640" aria-label="Juego 2D de plataformas, usa las flechas para caminar y espacio para saltar"></canvas>
+  <div class="map-screen" id="mapScreen"><img class="map-art" data-academia-art="map.webp" alt="Mapa de seis islas mágicas"><div class="map-vignette"></div><div class="map-route" id="mapNodes"></div><div class="map-note"><span>✦</span> Empieza en la isla de M y T</div></div><canvas id="canvas" width="1100" height="640" aria-label="Juego 2D de plataformas, usa las flechas para caminar y espacio para saltar"></canvas>
 
   <div class="stage-top"><div class="scene-pill"><span id="themeIcon">🌿</span> <span id="stageLabel">Pradera encantada</span></div><div class="stage-score"><span>✦</span><span id="stageCoins">0</span></div></div>
 
-  <div class="welcome" id="welcome"><div class="welcome-avatar">✦</div><div><b>¡Hola, exploradora!</b><p>Muévete a los portales y completa sus actividades de lectura.</p></div><button id="closeWelcome" aria-label="Cerrar introducción">×</button></div>
+  <div class="welcome" id="welcome"><div class="welcome-avatar">✦</div><div><b>¡Hola, exploradora!</b><p>Elige tu personaje del libro y un compañero. Abre los portales y practica tus sílabas.</p></div><button id="closeWelcome" aria-label="Cerrar introducción">×</button></div>
 
   <div class="interact-callout" id="interactCallout" hidden>Presiona <kbd>E</kbd> para abrir el portal</div>
 
@@ -146,15 +152,15 @@ body{background:radial-gradient(ellipse at 60% 20%,#44296b 0,transparent 50%),ra
 
 <aside class="sidebar">
 
- <section class="mission"><div class="section-head"><span class="marker-icon">✦</span><div><div class="eyebrow">MISIÓN ACTUAL</div><h2 id="missionTitle">Descubre las vocales</h2></div></div>
+ <section class="mission"><div class="section-head"><span class="marker-icon">✦</span><div><div class="eyebrow">MISIÓN ACTUAL</div><h2 id="missionTitle">Descubre MA, ME, MI, MO, MU</h2></div></div>
 
- <p id="missionDescription">Encuentra los portales mágicos y reconoce las vocales que esconden.</p>
+ <p id="missionDescription">Practica MA-ME-MI-MO-MU y TA-TE-TI-TO-TU; escucha sus sonidos.</p>
 
- <div class="mission-goal"><span>Actividades resueltas</span><strong id="missionCount">0 / 12</strong></div><div class="mission-steps" id="missionSteps"></div>
+ <div class="mission-goal"><span>Actividades resueltas</span><strong id="missionCount">0 / 15</strong></div><div class="mission-steps" id="missionSteps"></div>
 
  <button id="missionButton" class="primary-btn"><span>✦</span> Resolver reto</button>
 
- <button id="listenButton" class="listen-btn"><span>♪</span> Escuchar instrucciones</button></section>
+ <button id="listenButton" class="listen-btn"><span>♪</span> Escuchar instrucciones</button><button id="vowelReviewButton" class="listen-btn vowel-review-btn">🔤 Repasar vocales (opcional)</button></section>
 
  <section class="worlds-panel"><div class="worlds-heading"><h2>Tu camino</h2><span id="worldsCount">0 de 6 mundos</span></div><div class="world-list" id="worldList"></div></section>
 
@@ -170,7 +176,7 @@ body{background:radial-gradient(ellipse at 60% 20%,#44296b 0,transparent 50%),ra
 
 <div id="toast" class="toast" role="status"></div>
 
-<script src="academia-arte.js"></script>
+<script src="multiverso-arte-v25.js"></script>
 
 <script>
 
@@ -186,33 +192,333 @@ let W=canvas.width; const H=canvas.height, floor=523, worldWidth=1600, portals=[
 
 const levels=[
 
- {title:"Isla de las vocales",short:"Vocales",mission:"Descubre las vocales",desc:"Encuentra los portales mágicos y reconoce las vocales que esconden.",zone:"Pradera encantada",icon:"🌿",tile:"#3e785e",top:"#93ddea",bottom:"#d6f4d9",hill:"#85c9a1",far:"#b0d9c9",grass:"#83ce76",soil:"#725b78",flower:"#f3a3ca",questions:[]},
+ {title:"Isla de M y T",short:"M y T",mission:"Descubre MA, ME, MI, MO, MU",desc:"Practica MA-ME-MI-MO-MU y TA-TE-TI-TO-TU; escucha sus sonidos.",zone:"Mundo de videojuegos",icon:"🌿",tile:"#3e785e",top:"#93ddea",bottom:"#d6f4d9",hill:"#85c9a1",far:"#b0d9c9",grass:"#83ce76",soil:"#725b78",flower:"#f3a3ca",questions:[]},
 
- {title:"Bosque de las sílabas",short:"Sílabas",mission:"Encuentra las sílabas",desc:"Escucha los sonidos y une las letras para formar sílabas.",zone:"Bosque de caramelos",icon:"🍭",tile:"#965b8b",top:"#e5a7ef",bottom:"#f8dfdc",hill:"#d9a1d7",far:"#e9c4e5",grass:"#e488b9",soil:"#744f8c",flower:"#ffeea9",questions:[]},
+ {title:"Bosque de S, L y D",short:"S, L y D",mission:"Las familias S, L y D",desc:"Practica SA-SE-SI-SO-SU, LA-LE-LI-LO-LU y DA-DE-DI-DO-DU.",zone:"Prisión de los dulces",icon:"🍭",tile:"#965b8b",top:"#e5a7ef",bottom:"#f8dfdc",hill:"#d9a1d7",far:"#e9c4e5",grass:"#e488b9",soil:"#744f8c",flower:"#ffeea9",questions:[]},
 
- {title:"Valle de las palabras",short:"Palabras",mission:"Construye palabras",desc:"Ordena y reconoce sílabas para descubrir palabras completas.",zone:"Valle de los cristales",icon:"💎",tile:"#4e789c",top:"#90c9ef",bottom:"#ccf3f4",hill:"#8db0da",far:"#c3dceb",grass:"#67c6cf",soil:"#536591",flower:"#fbbaea",questions:[]},
+ {title:"Valle de las palabras",short:"Palabras",mission:"Junta sílabas y lee",desc:"Une sílabas familiares: ME-SA, DA-DO, TO-MA-TE, MA-LE-TA.",zone:"Isla de los bloques de la suerte",icon:"💎",tile:"#4e789c",top:"#90c9ef",bottom:"#ccf3f4",hill:"#8db0da",far:"#c3dceb",grass:"#67c6cf",soil:"#536591",flower:"#fbbaea",questions:[]},
 
- {title:"Montaña de las oraciones",short:"Oraciones",mission:"Lee pequeñas oraciones",desc:"Lee cada oración y elige la palabra que tiene sentido.",zone:"Cumbres de las nubes",icon:"☁️",tile:"#6e78ac",top:"#bdc5ff",bottom:"#f6e1f6",hill:"#b4b7e4",far:"#d9d6fa",grass:"#a6a8ea",soil:"#635e95",flower:"#ffd99e",questions:[]},
+ {title:"Montaña de las oraciones",short:"Oraciones",mission:"Lee y forma oraciones",desc:"Lee frases cortas, ordena las palabras y completa oraciones.",zone:"Castillo de hielo",icon:"☁️",tile:"#6e78ac",top:"#bdc5ff",bottom:"#f6e1f6",hill:"#b4b7e4",far:"#d9d6fa",grass:"#a6a8ea",soil:"#635e95",flower:"#ffd99e",questions:[]},
 
- {title:"Reino de los cuentos",short:"Cuentos",mission:"Comprende la historia",desc:"Lee una pequeña historia y encuentra sus respuestas.",zone:"Jardín de los libros",icon:"📚",tile:"#747341",top:"#ffcb8f",bottom:"#fce6c0",hill:"#c9cd86",far:"#ead7ae",grass:"#b6c66f",soil:"#79617d",flower:"#e591ad",questions:[]},
+ {title:"Reino de los cuentos",short:"Cuentos",mission:"Mis primeras lecturas",desc:"Lee textos de una o dos oraciones y responde. Escucha solo si necesitas ayuda.",zone:"Tesoro de la amistad",icon:"📚",tile:"#747341",top:"#ffcb8f",bottom:"#fce6c0",hill:"#c9cd86",far:"#ead7ae",grass:"#b6c66f",soil:"#79617d",flower:"#e591ad",questions:[]},
 
- {title:"Castillo de la sabiduría",short:"Castillo final",mission:"El gran desafío",desc:"Demuestra lo que aprendiste y consigue la corona de lectura.",zone:"Castillo estelar",icon:"🏰",tile:"#867044",top:"#8a93dd",bottom:"#e6c7f9",hill:"#a39bda",far:"#c8b4e6",grass:"#b393ed",soil:"#62518b",flower:"#ffda87",questions:[]}
+ {title:"Castillo de la sabiduría",short:"Castillo final",mission:"El gran desafío",desc:"Demuestra lo que aprendiste y consigue la corona de lectura.",zone:"Reino de la princesa gamer",icon:"🏰",tile:"#867044",top:"#8a93dd",bottom:"#e6c7f9",hill:"#a39bda",far:"#c8b4e6",grass:"#b393ed",soil:"#62518b",flower:"#ffda87",questions:[]}
 
 ];
 
 // Los tres portales originales de cada mundo contienen una serie de actividades.
 
-const QUESTION_BANK=[[[{"prompt":"¿Con qué vocal empieza AVIÓN?","art":"✈️","options":["O","E","U","A"],"answer":"A","hint":"A de avión."},{"prompt":"¿Con qué vocal empieza ELEFANTE?","art":"🐘","options":["I","A","O","E"],"answer":"E","hint":"E de elefante."},{"prompt":"¿Con qué vocal empieza IGLESIA?","art":"⛪","options":["O","I","A","E"],"answer":"I","hint":"I de iglesia."},{"prompt":"¿Con qué vocal empieza OSO?","art":"🐻","options":["U","O","E","A"],"answer":"O","hint":"O de oso."}],[{"prompt":"¿Con qué vocal empieza UVA?","art":"🍇","options":["E","O","U","A"],"answer":"U","hint":"U de uva."},{"prompt":"Completa la palabra: _BEJA","art":"🐝","options":["O","I","U","A"],"answer":"A","hint":"ABEJA empieza con A."},{"prompt":"Completa la palabra: _STRELLA","art":"⭐","options":["O","I","U","E"],"answer":"E","hint":"ESTRELLA empieza con E."},{"prompt":"Completa la palabra: _SLA","art":"🏝️","options":["E","U","A","I"],"answer":"I","hint":"ISLA empieza con I."}],[{"prompt":"¿Con qué vocal termina GATO?","art":"🐱","options":["E","O","A","U"],"answer":"O","hint":"GA-TO termina con O."},{"prompt":"¿Con qué vocal termina MESA?","art":"MESA","options":["E","O","A","I"],"answer":"A","hint":"ME-SA termina con A."},{"prompt":"¿Con qué vocal termina NUBE?","art":"☁️","options":["O","E","A","I"],"answer":"E","hint":"NU-BE termina con E."},{"prompt":"¿Cuál de estas parejas tiene dos vocales?","art":"🔤","options":["S O","M A","A U","P L"],"answer":"A U","hint":"A y U son vocales.","word":true}]],[[{"prompt":"¿Qué sílaba forman M + A?","art":"M + A","options":["MO","MA","ME","MI"],"answer":"MA","hint":"M con A forma MA.","word":true},{"prompt":"¿Qué sílaba forman M + E?","art":"M + E","options":["MA","MU","ME","MI"],"answer":"ME","hint":"M con E forma ME.","word":true},{"prompt":"¿Qué sílaba forman P + I?","art":"P + I","options":["PI","PA","PO","PE"],"answer":"PI","hint":"P con I forma PI.","word":true},{"prompt":"¿Qué sílaba forman S + O?","art":"S + O","options":["SE","SO","SU","SA"],"answer":"SO","hint":"S con O forma SO.","word":true},{"prompt":"¿Qué sílaba forman L + U?","art":"L + U","options":["LA","LI","LO","LU"],"answer":"LU","hint":"L con U forma LU.","word":true},{"prompt":"¿Qué sílaba forman T + E?","art":"T + E","options":["TO","TA","TI","TE"],"answer":"TE","hint":"T con E forma TE.","word":true},{"prompt":"¿Qué sílaba forman N + A?","art":"N + A","options":["NI","NE","NA","NO"],"answer":"NA","hint":"N con A forma NA.","word":true}],[{"prompt":"¿Qué sílaba falta en PA-__?","art":"🦆","options":["TE","TO","PA","MA"],"answer":"TO","hint":"PA-TO: pato."},{"prompt":"Completa MESA: ME-__","art":"ME + __","options":["PA","SA","TA","SO"],"answer":"SA","hint":"ME-SA: mesa.","word":true},{"prompt":"¿Qué sílaba falta en __-MA?","art":"🛏️","options":["PA","CA","LI","CO"],"answer":"CA","hint":"CA-MA: cama."},{"prompt":"¿Qué sílaba falta en PE-__?","art":"🐕","options":["RA","RRE","RRO","RO"],"answer":"RRO","hint":"PE-RRO: perro."},{"prompt":"¿Qué sílaba falta en __-NO?","art":"✋","options":["MI","MA","ME","MO"],"answer":"MA","hint":"MA-NO: mano."},{"prompt":"¿Qué sílaba falta en SO-__?","art":"🍲","options":["PA","PE","PI","PO"],"answer":"PA","hint":"SO-PA: sopa."},{"prompt":"¿Qué sílaba falta en __-TO?","art":"🐱","options":["GA","GO","GU","GE"],"answer":"GA","hint":"GA-TO: gato."}],[{"prompt":"¿Cuál es la primera sílaba de LUNA?","art":"🌙","options":["LU","LA","LO","NA"],"answer":"LU","hint":"LU-NA empieza con LU."},{"prompt":"¿Cuál es la primera sílaba de TAZA?","art":"☕","options":["TE","TA","TO","ZA"],"answer":"TA","hint":"TA-ZA empieza con TA."},{"prompt":"¿Cuál es la primera sílaba de SAPO?","art":"🐸","options":["SO","SA","SE","PO"],"answer":"SA","hint":"SA-PO empieza con SA."},{"prompt":"¿Cuál es la última sílaba de PUMA?","art":"🐆","options":["PA","PU","MA","ME"],"answer":"MA","hint":"PU-MA termina en MA."},{"prompt":"¿Cuál es la última sílaba de DINO?","art":"🦕","options":["NO","NA","DI","NE"],"answer":"NO","hint":"DI-NO termina en NO."},{"prompt":"¿Cuántas sílabas tiene la palabra PATO?","art":"🦆","options":["3","4","1","2"],"answer":"2","hint":"PA-TO: dos sílabas."},{"prompt":"¿Cuántas sílabas tiene la palabra PELOTA?","art":"⚽","options":["1","2","3","4"],"answer":"3","hint":"PE-LO-TA: tres sílabas."}]],[[{"prompt":"¿Qué palabra forman CA + SA?","art":"🏠","options":["CASA","SALA","CAMA","SACA"],"answer":"CASA","hint":"CA-SA: casa."},{"prompt":"¿Qué palabra forman MA + NO?","art":"✋","options":["MALO","MAMÁ","MONA","MANO"],"answer":"MANO","hint":"MA-NO: mano."},{"prompt":"¿Qué palabra forman PA + LA?","art":"🪏","options":["PAPA","PALA","LAPA","PALO"],"answer":"PALA","hint":"PA-LA: pala."},{"prompt":"¿Qué palabra forman TA + ZA?","art":"☕","options":["TIZA","TASA","TAZA","TAJO"],"answer":"TAZA","hint":"TA-ZA: taza."},{"prompt":"¿Qué palabra forman SA + PO?","art":"🐸","options":["SOPA","SAPO","PESO","SACO"],"answer":"SAPO","hint":"SA-PO: sapo."},{"prompt":"¿Qué palabra forman BO + TA?","art":"🥾","options":["BOTE","BOTA","BODA","BATO"],"answer":"BOTA","hint":"BO-TA: bota."},{"prompt":"¿Qué palabra forman NU + BE?","art":"☁️","options":["NIDO","NAVE","NUBE","NUEZ"],"answer":"NUBE","hint":"NU-BE: nube."}],[{"prompt":"Ordena las sílabas para formar PELOTA.","art":"⚽","options":["PE","MA","TA","LO"],"answer":"PELOTA","hint":"PE-LO-TA.","build":["PE","LO","TA"]},{"prompt":"Ordena las sílabas para formar TOMATE.","art":"🍅","options":["LA","TO","TE","MA"],"answer":"TOMATE","hint":"TO-MA-TE.","build":["TO","MA","TE"]},{"prompt":"Ordena las sílabas para formar PALOMA.","art":"🕊️","options":["LO","SA","PA","MA"],"answer":"PALOMA","hint":"PA-LO-MA.","build":["PA","LO","MA"]},{"prompt":"Ordena las sílabas para formar MALETA.","art":"🧳","options":["MA","TA","TO","LE"],"answer":"MALETA","hint":"MA-LE-TA.","build":["MA","LE","TA"]},{"prompt":"Ordena las sílabas para formar CAMINO.","art":"🛤️","options":["CA","PA","MI","NO"],"answer":"CAMINO","hint":"CA-MI-NO.","build":["CA","MI","NO"]},{"prompt":"Ordena las sílabas para formar MONEDA.","art":"🪙","options":["MO","DA","NE","TE"],"answer":"MONEDA","hint":"MO-NE-DA.","build":["MO","NE","DA"]},{"prompt":"Ordena las sílabas para formar MARIPOSA.","art":"🦋","options":["SA","MA","PO","TA","RI"],"answer":"MARIPOSA","hint":"MA-RI-PO-SA.","build":["MA","RI","PO","SA"]}],[{"prompt":"Elige la palabra que corresponde al dibujo.","art":"🦋","options":["MADERA","MARIPOSA","MAR","MALETA"],"answer":"MARIPOSA","hint":"MA-RI-PO-SA: mariposa."},{"prompt":"¿Qué palabra corresponde a este animal?","art":"🐰","options":["COCODRILO","CABALLO","CARACOL","CONEJO"],"answer":"CONEJO","hint":"CO-NE-JO: conejo."},{"prompt":"¿Qué palabra corresponde a esta fruta?","art":"🍌","options":["PLÁTANO","PAPAYA","PERA","PIÑA"],"answer":"PLÁTANO","hint":"PLÁ-TA-NO: plátano."},{"prompt":"¿Qué palabra corresponde a este objeto?","art":"📚","options":["LÁMPARAS","LÁPICES","LIBROS","LUNAS"],"answer":"LIBROS","hint":"LI-BROS: libros."},{"prompt":"¿Cuál de estas palabras es un animal?","art":"🐾","options":["TIGRE","TREN","MESA","TAZA"],"answer":"TIGRE","hint":"El tigre es un animal."},{"prompt":"¿Cuál de estas palabras es una fruta?","art":"🍎","options":["MONTAÑA","MONEDA","MALETA","MANZANA"],"answer":"MANZANA","hint":"La manzana es una fruta."},{"prompt":"¿Cuál de estas palabras es un objeto para escribir?","art":"✏️","options":["LEÓN","LUNA","LAGO","LÁPIZ"],"answer":"LÁPIZ","hint":"Con el lápiz podemos escribir."}]],[[{"prompt":"El gato toma ____.","art":"🐈","options":["SOL","LUNA","LECHE","SILLA"],"answer":"LECHE","hint":"El gato puede beber leche."},{"prompt":"La niña juega con una ____.","art":"👧","options":["MESA","NUBE","CAMA","PELOTA"],"answer":"PELOTA","hint":"La niña juega con una pelota."},{"prompt":"El perro mueve su ____.","art":"🐕","options":["LIBRO","NUBE","COLA","TAZA"],"answer":"COLA","hint":"El perro mueve su cola."},{"prompt":"Danely abre un ____ para leer.","art":"📖","options":["LIBRO","GLOBO","PLATO","ZAPATO"],"answer":"LIBRO","hint":"Para leer puede abrir un libro."},{"prompt":"El pájaro tiene dos ____.","art":"🐦","options":["RUEDAS","ALAS","MESAS","TRENES"],"answer":"ALAS","hint":"El pájaro tiene dos alas."},{"prompt":"Me pongo los ____ en los pies.","art":"👟","options":["LENTES","GUANTES","ZAPATOS","GORROS"],"answer":"ZAPATOS","hint":"Los zapatos se ponen en los pies."}],[{"prompt":"¿Qué hace el pez en el agua?","art":"🐟","options":["CORRE","PINTA","NADA","VUELA"],"answer":"NADA","hint":"Los peces nadan."},{"prompt":"¿Qué hace Chuy con un lápiz?","art":"✏️","options":["DUERME","BEBE","ESCRIBE","NADA"],"answer":"ESCRIBE","hint":"Con un lápiz puede escribir."},{"prompt":"Lee: «Danely riega la planta». ¿Qué riega Danely?","art":"🌱","options":["EL LIBRO","EL TREN","LA PLANTA","LA LUNA"],"answer":"LA PLANTA","hint":"Danely riega la planta."},{"prompt":"Lee: «Chuy come una pera». ¿Qué come Chuy?","art":"🍐","options":["UNA SOPA","UN PAN","UNA PERA","UNA UVA"],"answer":"UNA PERA","hint":"Chuy come una pera."},{"prompt":"Lee: «El conejo salta en el jardín». ¿Dónde salta?","art":"🐰","options":["EN EL JARDÍN","EN EL MAR","EN LA MESA","EN LA LUNA"],"answer":"EN EL JARDÍN","hint":"El conejo salta en el jardín."},{"prompt":"Lee: «La luna brilla de noche». ¿Cuándo brilla?","art":"🌙","options":["EN EL LIBRO","EN EL AGUA","DE NOCHE","EN LA MESA"],"answer":"DE NOCHE","hint":"La oración dice de noche."}],[{"prompt":"Forma la oración: Danely lee cuentos.","art":"📖","options":["CUENTOS","LEE","DANELY","SALTA"],"answer":"DANELY LEE CUENTOS","hint":"DANELY LEE CUENTOS.","build":["DANELY","LEE","CUENTOS"],"buildLabel":"palabras"},{"prompt":"Forma la oración: Chuy come uvas.","art":"🍇","options":["CHUY","NADA","UVAS","COME"],"answer":"CHUY COME UVAS","hint":"CHUY COME UVAS.","build":["CHUY","COME","UVAS"],"buildLabel":"palabras"},{"prompt":"Forma la oración: El gato duerme.","art":"🐱","options":["GATO","EL","DUERME","LUNA"],"answer":"EL GATO DUERME","hint":"EL GATO DUERME.","build":["EL","GATO","DUERME"],"buildLabel":"palabras"},{"prompt":"Forma la oración: La mariposa vuela.","art":"🦋","options":["VUELA","MARIPOSA","PEZ","LA"],"answer":"LA MARIPOSA VUELA","hint":"LA MARIPOSA VUELA.","build":["LA","MARIPOSA","VUELA"],"buildLabel":"palabras"},{"prompt":"Forma la oración: Danely cuida plantas.","art":"🌷","options":["PLANTAS","CUIDA","DANELY","ROCAS"],"answer":"DANELY CUIDA PLANTAS","hint":"DANELY CUIDA PLANTAS.","build":["DANELY","CUIDA","PLANTAS"],"buildLabel":"palabras"},{"prompt":"Forma la oración: Chuy abre cofres.","art":"🎁","options":["COFRES","CORRE","CHUY","ABRE"],"answer":"CHUY ABRE COFRES","hint":"CHUY ABRE COFRES.","build":["CHUY","ABRE","COFRES"],"buildLabel":"palabras"}]],[[{"prompt":"¿Qué dulce encontraron Danely y Chuy?","art":"🍩","options":["GOMITA","PASTEL","DONA","HELADO"],"answer":"DONA","hint":"Encontraron una dona gigante.","story":"Danely y Chuy buscaban el dulce con un corazón. Después de buscar, encontraron una dona gigante.","storyImage":"cuento-dulces.webp"},{"prompt":"¿Qué les regaló el robot?","art":"🔑","options":["UNA MONEDA","UN TREN","UNA LLAVE","UNA FLOR"],"answer":"UNA LLAVE","hint":"El robot les entregó una llave dorada.","story":"Danely respondió que la amistad crece al compartirla. El robot, contento con la respuesta, les entregó una llave dorada."},{"prompt":"¿Qué había perdido el monstruo?","art":"🧸","options":["SU LIBRO","SU OSITO","UNA CORONA","UNA LLAVE"],"answer":"SU OSITO","hint":"El monstruo perdió su osito.","story":"Danely y Chuy vieron un monstruo triste. Había perdido su osito de peluche. Lo buscaron juntos."},{"prompt":"¿Dónde estaba el osito?","art":"🧸","options":["BAJO EL AGUA","EN UN ÁRBOL","ENTRE DOS BLOQUES","EN EL CIELO"],"answer":"ENTRE DOS BLOQUES","hint":"Lo encontraron entre dos bloques.","story":"Danely y Chuy buscaron debajo de las camas y detrás de las cajas. Finalmente, encontraron el osito atrapado entre dos bloques."},{"prompt":"¿Qué les dio Chuy a los conejitos?","art":"🐰 🥕","options":["MANZANAS","UVAS","ZANAHORIAS","PAN"],"answer":"ZANAHORIAS","hint":"Chuy les dio zanahorias.","story":"Una noche llegaron conejitos temblando de frío. Danely los acercó al fuego y Chuy les regaló zanahorias."},{"prompt":"¿Qué iluminó el bosque al final?","art":"✨","options":["HELADOS","GLOBOS","LUCIÉRNAGAS","VELAS"],"answer":"LUCIÉRNAGAS","hint":"Miles de luciérnagas iluminaron el bosque.","story":"Después de muchas noches de aventuras, el bosque se iluminó con miles de luciérnagas. Los amigos hallaron un portal dorado."}],[{"prompt":"¿De qué tamaño quedó Danely?","art":"🐜","options":["COMO UNA MONTAÑA","COMO UNA CASA","COMO UNA HORMIGA","COMO UN ÁRBOL"],"answer":"COMO UNA HORMIGA","hint":"Quedó pequeñita como una hormiga.","story":"Una máquina lanzó un destello y Danely quedó del tamaño de una hormiguita. Todo a su alrededor parecía gigante."},{"prompt":"¿Quién ayudó a los amigos en el jardín?","art":"🦋","options":["UNA MARIPOSA","UN MONSTRUO","UN PEZ","UN TIBURÓN"],"answer":"UNA MARIPOSA","hint":"Pidieron ayuda a una mariposa.","story":"Danely y Chuy atravesaron un jardín de hojas gigantes. Para avanzar, pidieron ayuda a una mariposa."},{"prompt":"¿De qué color era el auto de Danely?","art":"🏎️","options":["AZUL","VERDE","ROSA","AMARILLO"],"answer":"ROSA","hint":"Danely escogió un auto rosa.","story":"En una carrera, Chuy eligió un auto azul. Danely escogió uno rosa que dejaba un camino de estrellas."},{"prompt":"¿Por qué se detuvo Danely en la carrera?","art":"🏆","options":["PARA DORMIR","PARA COMER","PARA ESCONDERSE","PARA AYUDAR"],"answer":"PARA AYUDAR","hint":"Se detuvo para ayudar a otro competidor.","story":"Danely iba en primer lugar. Vio que otro corredor estaba atascado y decidió detenerse para ayudarlo."},{"prompt":"¿Qué salió del bloque amarillo?","art":"🌱","options":["UNA CORONA","UN PEZ","UNA SEMILLA","UN LIBRO"],"answer":"UNA SEMILLA","hint":"Salió una semilla brillante.","story":"En una isla de sorpresas, Danely golpeó un bloque amarillo. De él salió una semilla brillante. Los amigos la plantaron."},{"prompt":"¿Qué hicieron para que regresara la magia?","art":"🍬","options":["DURMIERON","COMPARTIERON","CERRARON LA ISLA","SE ESCONDIERON"],"answer":"COMPARTIERON","hint":"Compartieron los tesoros con los habitantes.","story":"La magia se apagaba porque todos guardaban sus tesoros. Danely y Chuy repartieron semillas, monedas y dulces, y los bloques volvieron a brillar."}],[{"prompt":"¿Qué había perdido el tiburón?","art":"🦈","options":["SU CORONA","SU LIBRO","SU MOCHILA","SU BICICLETA"],"answer":"SU CORONA","hint":"Perdió su corona de conchas.","story":"En el fondo del mar, un tiburón estaba triste. Había perdido su corona de conchas, un regalo muy especial."},{"prompt":"¿Qué les regaló el tiburón?","art":"🐚","options":["DOS PELOTAS","DOS PERLAS","DOS MANZANAS","DOS BOTAS"],"answer":"DOS PERLAS","hint":"Les regaló dos perlas mágicas.","story":"Chuy y Danely recuperaron su corona. El tiburón agradecido los invitó al castillo y les regaló dos perlas mágicas."},{"prompt":"¿Cómo cruzaron el puente de hielo?","art":"❄️","options":["CON LOS OJOS CERRADOS","CORRIENDO","DESPACIO","SALTANDO SIN MIRAR"],"answer":"DESPACIO","hint":"Avanzaron despacio para no resbalar.","story":"Danely y Chuy encontraron un puente resbaladizo. Ella le pidió que avanzaran despacio para cruzarlo con cuidado."},{"prompt":"¿Qué quería el fantasma?","art":"👻","options":["ROMPER GLOBOS","PERDER JUGUETES","CERRAR LA PUERTA","TENER AMIGOS"],"answer":"TENER AMIGOS","hint":"El fantasma quería tener amigos.","story":"Un fantasma vivía solo porque todos salían corriendo al verlo. Danely le preguntó qué quería y él dijo que solo quería tener amigos."},{"prompt":"¿Qué nació del huevo?","art":"🥚","options":["UN DRAGÓN","UN GATO","UNA TORTUGA","UN PEZ"],"answer":"UN DRAGÓN","hint":"Nació un pequeño dragón.","story":"Danely y Chuy protegieron un huevo con manchas doradas. Cuando se agrietó, salió una cría de dragón con alas brillantes."},{"prompt":"¿Qué aprendió el dragoncito con ayuda?","art":"🐉","options":["A ESCRIBIR","A VOLAR","A NADAR","A LEER"],"answer":"A VOLAR","hint":"El dragoncito aprendió a volar un poquito.","story":"El dragón aún no sabía volar. Danely lo animó y Chuy le enseñó a mover las alas. Después de varios intentos, logró elevarse."}]],[[{"prompt":"Repaso: ¿con qué vocal comienza UNICORNIO?","art":"🦄","options":["A","O","U","E"],"answer":"U","hint":"U de unicornio."},{"prompt":"¿Qué sílaba forman R + A?","art":"R + A","options":["RE","RO","RI","RA"],"answer":"RA","hint":"R con A forma RA.","word":true},{"prompt":"¿Cuántas sílabas tiene MA-RI-PO-SA?","art":"🦋","options":["5","2","4","3"],"answer":"4","hint":"MA-RI-PO-SA tiene cuatro sílabas."}],[{"prompt":"Ordena las sílabas para formar CORONA.","art":"👑","options":["CO","NA","RO","LA"],"answer":"CORONA","hint":"CO-RO-NA.","build":["CO","RO","NA"]},{"prompt":"Completa: Danely lee un ____.","art":"📖","options":["AGUA","LIBRO","CIELO","PÁJARO"],"answer":"LIBRO","hint":"Danely lee un libro."},{"prompt":"Forma la oración: Chuy encuentra monedas.","art":"🪙","options":["CHUY","NUBES","ENCUENTRA","MONEDAS"],"answer":"CHUY ENCUENTRA MONEDAS","hint":"CHUY ENCUENTRA MONEDAS.","build":["CHUY","ENCUENTRA","MONEDAS"],"buildLabel":"palabras"}],[{"prompt":"¿Qué objeto encontró Danely en la fábrica?","art":"🍦","options":["EL MANUAL","UN ZAPATO","UN PEZ","UNA LUNA"],"answer":"EL MANUAL","hint":"Encontró el manual de la máquina.","story":"Una máquina fabricaba helados sin parar. Danely buscó el manual y descubrió qué controles debía usar."},{"prompt":"¿Qué ayudó a Chuy a cruzar la montaña?","art":"⛰️","options":["UNA NUBE","UN CUENTO","PLATAFORMAS Y CUERDA","UNA TAZA"],"answer":"PLATAFORMAS Y CUERDA","hint":"Danely preparó plataformas y una cuerda.","story":"El puente de la montaña se rompió. Danely colocó plataformas resistentes y aseguró una cuerda para ayudar a Chuy a cruzar."},{"prompt":"¿Qué cualidad mostraron Danely y Chuy?","art":"🤝","options":["DESINTERÉS","EGOÍSMO","COMPAÑERISMO","PEREZA"],"answer":"COMPAÑERISMO","hint":"Se ayudaron y trabajaron juntos.","story":"Danely y Chuy compartieron sus monedas y ayudaron a sus amigos cada vez que lo necesitaron."},{"prompt":"¿Qué puedes hacer cuando una palabra es difícil?","art":"📚","options":["SALTAR TODAS LAS PALABRAS","DEJAR DE LEER","PRACTICAR POCO A POCO","ROMPER EL LIBRO"],"answer":"PRACTICAR POCO A POCO","hint":"Practicar poco a poco y pedir ayuda nos permite aprender."}]]];
+const QUESTION_BANK=[
+
+ [
+
+  [
+
+   {"prompt":"Junta la consonante y la vocal.","art":"M + A","options":["MU","ME","MO","MA"],"answer":"MA","hint":"M con A forma MA. Lee: MA.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"M + E","options":["MA","MI","MU","ME"],"answer":"ME","hint":"M con E forma ME. Lee: ME.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"M + I","options":["MI","MA","ME","MU"],"answer":"MI","hint":"M con I forma MI. Lee: MI.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"M + O","options":["MO","MA","ME","MU"],"answer":"MO","hint":"M con O forma MO. Lee: MO.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"M + U","options":["MU","MA","MO","MI"],"answer":"MU","hint":"M con U forma MU. Lee: MU.","word":true}
+
+  ],
+
+  [
+
+   {"prompt":"Junta la consonante y la vocal.","art":"T + A","options":["TA","TE","TO","TI"],"answer":"TA","hint":"T con A forma TA. Lee: TA.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"T + E","options":["TE","TI","TO","TU"],"answer":"TE","hint":"T con E forma TE. Lee: TE.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"T + I","options":["TA","TE","TI","TU"],"answer":"TI","hint":"T con I forma TI. Lee: TI.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"T + O","options":["TA","TU","TI","TO"],"answer":"TO","hint":"T con O forma TO. Lee: TO.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"T + U","options":["TO","TI","TE","TU"],"answer":"TU","hint":"T con U forma TU. Lee: TU.","word":true}
+
+  ],
+
+  [
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["TA","MA","ME","MO"],"answer":"MA","hint":"La sílaba es MA.","listen":"ma"},
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["ME","TE","TA","TO"],"answer":"TE","hint":"La sílaba es TE.","listen":"te"},
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["TI","ME","MI","MU"],"answer":"MI","hint":"La sílaba es MI.","listen":"mi"},
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["MO","TU","TO","TA"],"answer":"TO","hint":"La sílaba es TO.","listen":"to"},
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["TU","MU","MI","MA"],"answer":"MU","hint":"La sílaba es MU.","listen":"mu"}
+
+  ]
+
+ ],
+
+ [
+
+  [
+
+   {"prompt":"Junta la consonante y la vocal.","art":"S + A","options":["SA","SE","SI","SU"],"answer":"SA","hint":"S con A forma SA. Lee: SA.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"S + E","options":["SO","SA","SE","SI"],"answer":"SE","hint":"S con E forma SE. Lee: SE.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"S + I","options":["SI","SE","SU","SA"],"answer":"SI","hint":"S con I forma SI. Lee: SI.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"S + O","options":["SO","SI","SU","SE"],"answer":"SO","hint":"S con O forma SO. Lee: SO.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"S + U","options":["SU","SI","SE","SO"],"answer":"SU","hint":"S con U forma SU. Lee: SU.","word":true},
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["MA","SA","SE","TA"],"answer":"SA","hint":"La sílaba es SA.","listen":"sa"},
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["TU","SO","SU","MU"],"answer":"SU","hint":"La sílaba es SU.","listen":"su"}
+
+  ],
+
+  [
+
+   {"prompt":"Junta la consonante y la vocal.","art":"L + A","options":["LU","LA","LI","LO"],"answer":"LA","hint":"L con A forma LA. Lee: LA.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"L + E","options":["LE","LI","LA","LO"],"answer":"LE","hint":"L con E forma LE. Lee: LE.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"L + I","options":["LU","LE","LA","LI"],"answer":"LI","hint":"L con I forma LI. Lee: LI.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"L + O","options":["LE","LA","LO","LU"],"answer":"LO","hint":"L con O forma LO. Lee: LO.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"L + U","options":["LO","LI","LU","LE"],"answer":"LU","hint":"L con U forma LU. Lee: LU.","word":true},
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["SE","LA","LE","TE"],"answer":"LE","hint":"La sílaba es LE.","listen":"le"},
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["MO","LU","LO","SO"],"answer":"LO","hint":"La sílaba es LO.","listen":"lo"}
+
+  ],
+
+  [
+
+   {"prompt":"Junta la consonante y la vocal.","art":"D + A","options":["DO","DI","DA","DU"],"answer":"DA","hint":"D con A forma DA. Lee: DA.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"D + E","options":["DU","DE","DO","DA"],"answer":"DE","hint":"D con E forma DE. Lee: DE.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"D + I","options":["DA","DU","DO","DI"],"answer":"DI","hint":"D con I forma DI. Lee: DI.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"D + O","options":["DO","DA","DU","DI"],"answer":"DO","hint":"D con O forma DO. Lee: DO.","word":true},
+
+   {"prompt":"Junta la consonante y la vocal.","art":"D + U","options":["DO","DE","DI","DU"],"answer":"DU","hint":"D con U forma DU. Lee: DU.","word":true},
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["LI","DE","DI","TI"],"answer":"DI","hint":"La sílaba es DI.","listen":"di"},
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["LU","DO","DU","MU"],"answer":"DU","hint":"La sílaba es DU.","listen":"du"}
+
+  ]
+
+ ],
+
+ [
+
+  [
+
+   {"prompt":"Junta las sílabas y lee la palabra.","art":"ME + SA","options":["MASA","MOTA","MISA","MESA"],"answer":"MESA","hint":"ME-SA: mesa.","word":true},
+
+   {"prompt":"Junta las sílabas y lee la palabra.","art":"MO + TO","options":["TOMO","MOTE","MOTO","MATA"],"answer":"MOTO","hint":"MO-TO: moto.","word":true},
+
+   {"prompt":"Junta las sílabas y lee la palabra.","art":"TE + LA","options":["LATE","TELA","TILA","TALA"],"answer":"TELA","hint":"TE-LA: tela.","word":true},
+
+   {"prompt":"Junta las sílabas y lee la palabra.","art":"DA + DO","options":["DEDO","DAMA","DATO","DADO"],"answer":"DADO","hint":"DA-DO: dado.","word":true},
+
+   {"prompt":"Junta las sílabas y lee la palabra.","art":"DE + DO","options":["DADO","DATO","DEDO","DAMA"],"answer":"DEDO","hint":"DE-DO: dedo.","word":true},
+
+   {"prompt":"Junta las sílabas y lee la palabra.","art":"LA + TA","options":["TALA","TELA","LATA","LOMA"],"answer":"LATA","hint":"LA-TA: lata.","word":true},
+
+   {"prompt":"Junta las sílabas y lee la palabra.","art":"SA + LA","options":["SOLA","LISA","SALA","SALE"],"answer":"SALA","hint":"SA-LA: sala.","word":true},
+
+   {"prompt":"Junta las sílabas y lee la palabra.","art":"MA + SA","options":["MESA","MISA","MASA","MALA"],"answer":"MASA","hint":"MA-SA: masa.","word":true}
+
+  ],
+
+  [
+
+   {"prompt":"Forma la palabra MAMÁ.","art":"👩","options":["ME","MA","MO","MÁ"],"answer":"MAMÁ","hint":"MA-MÁ.","build":["MA","MÁ"],"listen":"mamá"},
+
+   {"prompt":"Forma la palabra MIMO.","art":"🤗","options":["MI","MU","MA","MO"],"answer":"MIMO","hint":"MI-MO.","build":["MI","MO"],"listen":"mimo"},
+
+   {"prompt":"Forma la palabra DAMA.","art":"👑","options":["DA","DE","MA","LA"],"answer":"DAMA","hint":"DA-MA.","build":["DA","MA"],"listen":"dama"},
+
+   {"prompt":"Forma la palabra LIMA.","art":"🍋","options":["LI","MA","LA","MI"],"answer":"LIMA","hint":"LI-MA.","build":["LI","MA"],"listen":"lima"},
+
+   {"prompt":"Forma la palabra TOMATE.","art":"🍅","options":["TA","ME","MA","TE","TO"],"answer":"TOMATE","hint":"TO-MA-TE.","build":["TO","MA","TE"],"listen":"tomate"},
+
+   {"prompt":"Forma la palabra MALETA.","art":"🧳","options":["MA","LA","TA","TE","LE"],"answer":"MALETA","hint":"MA-LE-TA.","build":["MA","LE","TA"],"listen":"maleta"},
+
+   {"prompt":"Forma la palabra MODELO.","art":"🧩","options":["DA","LO","LA","DE","MO"],"answer":"MODELO","hint":"MO-DE-LO.","build":["MO","DE","LO"],"listen":"modelo"},
+
+   {"prompt":"Forma la palabra SALIDA.","art":"🚪","options":["SA","SO","LI","DE","DA"],"answer":"SALIDA","hint":"SA-LI-DA.","build":["SA","LI","DA"],"listen":"salida"}
+
+  ],
+
+  [
+
+   {"prompt":"Escucha la palabra y toca la que corresponde.","art":"🪑","options":["MISA","MASA","MOTO","MESA"],"answer":"MESA","hint":"ME-SA: mesa.","listen":"mesa"},
+
+   {"prompt":"Escucha la palabra y toca la que corresponde.","art":"🏍️","options":["MOTO","TOMA","MALO","MATA"],"answer":"MOTO","hint":"MO-TO: moto.","listen":"moto"},
+
+   {"prompt":"Escucha la palabra y toca la que corresponde.","art":"🎲","options":["DEDO","DATO","DAMA","DADO"],"answer":"DADO","hint":"DA-DO: dado.","listen":"dado"},
+
+   {"prompt":"Escucha la palabra y toca la que corresponde.","art":"🧵","options":["TALA","TEMA","LATA","TELA"],"answer":"TELA","hint":"TE-LA: tela.","listen":"tela"},
+
+   {"prompt":"Escucha la palabra y toca la que corresponde.","art":"🍅","options":["TOMITO","TOMADO","TOMATE","MALETA"],"answer":"TOMATE","hint":"TO-MA-TE: tomate.","listen":"tomate"},
+
+   {"prompt":"Escucha la palabra y toca la que corresponde.","art":"🧳","options":["MALITA","MELOTA","MALETA","MODELO"],"answer":"MALETA","hint":"MA-LE-TA: maleta.","listen":"maleta"},
+
+   {"prompt":"Escucha la palabra y toca la que corresponde.","art":"👋","options":["SALUDO","SOLDADO","SALIDA","SALADO"],"answer":"SALUDO","hint":"SA-LU-DO: saludo.","listen":"saludo"},
+
+   {"prompt":"Escucha la palabra y toca la que corresponde.","art":"📏","options":["MODELO","MEDIDA","MOLIDA","MEDIDO"],"answer":"MEDIDA","hint":"ME-DI-DA: medida.","listen":"medida"}
+
+  ]
+
+ ],
+
+ [
+
+  [
+
+   {"prompt":"¿Qué toma mamá?","art":"☕","options":["MESA","TÉ","TELA","DADO"],"answer":"TÉ","hint":"Mamá toma té.","story":"Mamá toma té."},
+
+   {"prompt":"¿Qué toma Lola?","art":"🧳","options":["LA MOTO","LA TELA","LA MALETA","EL DADO"],"answer":"LA MALETA","hint":"Lola toma la maleta.","story":"Lola toma la maleta."},
+
+   {"prompt":"¿Qué usa Tito?","art":"🏍️","options":["EL DADO","LA MOTO","LA MESA","LA TELA"],"answer":"LA MOTO","hint":"Tito usa la moto.","story":"Tito usa la moto."},
+
+   {"prompt":"¿Qué hace Memo?","art":"🔢","options":["TOMA","LEE","SUMA","MIMA"],"answer":"SUMA","hint":"Memo suma dos.","story":"Memo suma dos."},
+
+   {"prompt":"¿Quién me mima?","art":"🤗","options":["MI MAMÁ","LOLA","TITO","EL DADO"],"answer":"MI MAMÁ","hint":"Mi mamá me mima.","story":"Mi mamá me mima."},
+
+   {"prompt":"¿De quién es el dado?","art":"🎲","options":["MEMO","LALO","TITO","LOLA"],"answer":"LALO","hint":"El dado es de Lalo.","story":"El dado es de Lalo."},
+
+   {"prompt":"¿Qué hace Lola?","art":"📖","options":["SUMA","TOMA","MIMA","LEE"],"answer":"LEE","hint":"Lola lee.","story":"Lola lee."}
+
+  ],
+
+  [
+
+   {"prompt":"Ordena las palabras de la oración.","art":"🤗","options":["MI","MIMA","TOMA","MAMÁ","ME"],"answer":"MI MAMÁ ME MIMA","hint":"Mi mamá me mima.","build":["MI","MAMÁ","ME","MIMA"],"buildLabel":"palabras","listen":"Mi mamá me mima."},
+
+   {"prompt":"Ordena las palabras de la oración.","art":"☕","options":["TELA","TÉ","LOLA","TOMA"],"answer":"LOLA TOMA TÉ","hint":"Lola toma té.","build":["LOLA","TOMA","TÉ"],"buildLabel":"palabras","listen":"Lola toma té."},
+
+   {"prompt":"Ordena las palabras de la oración.","art":"🏍️","options":["USA","LA","MESA","MEMO","MOTO"],"answer":"MEMO USA LA MOTO","hint":"Memo usa la moto.","build":["MEMO","USA","LA","MOTO"],"buildLabel":"palabras","listen":"Memo usa la moto."},
+
+   {"prompt":"Ordena las palabras de la oración.","art":"🔢","options":["DOS","MIMA","SUMA","TITO"],"answer":"TITO SUMA DOS","hint":"Tito suma dos.","build":["TITO","SUMA","DOS"],"buildLabel":"palabras","listen":"Tito suma dos."},
+
+   {"prompt":"Ordena las palabras de la oración.","art":"🧳","options":["DAME","LA","MOTO","MALETA"],"answer":"DAME LA MALETA","hint":"Dame la maleta.","build":["DAME","LA","MALETA"],"buildLabel":"palabras","listen":"Dame la maleta."},
+
+   {"prompt":"Ordena las palabras de la oración.","art":"🎲","options":["DADO","ES","LALO","DE","DEDO","EL"],"answer":"EL DADO ES DE LALO","hint":"El dado es de Lalo.","build":["EL","DADO","ES","DE","LALO"],"buildLabel":"palabras","listen":"El dado es de Lalo."},
+
+   {"prompt":"Ordena las palabras de la oración.","art":"🪑","options":["MESA","LA","TELA","USA","LOLA"],"answer":"LOLA USA LA MESA","hint":"Lola usa la mesa.","build":["LOLA","USA","LA","MESA"],"buildLabel":"palabras","listen":"Lola usa la mesa."}
+
+  ],
+
+  [
+
+   {"prompt":"Completa: Mamá toma ___ .","art":"☕","options":["TÉ","TELA","MESA","DADO"],"answer":"TÉ","hint":"Mamá toma té."},
+
+   {"prompt":"Completa: Tito usa la ___ .","art":"🏍️","options":["MESA","MOTO","TELA","MASA"],"answer":"MOTO","hint":"Tito usa la moto."},
+
+   {"prompt":"Completa: Lola toma la ___ .","art":"🧳","options":["MALETA","MOTO","MESA","LIMA"],"answer":"MALETA","hint":"Lola toma la maleta."},
+
+   {"prompt":"Completa: Memo ___ dos.","art":"🔢","options":["TOMA","SUMA","MIMA","DA"],"answer":"SUMA","hint":"Memo suma dos."},
+
+   {"prompt":"Completa: Mi mamá me ___ .","art":"🤗","options":["DADO","TELA","MESA","MIMA"],"answer":"MIMA","hint":"Mi mamá me mima."},
+
+   {"prompt":"Completa: El ___ es de Lalo.","art":"🎲","options":["MOTO","TÉ","DEDO","DADO"],"answer":"DADO","hint":"El dado es de Lalo."},
+
+   {"prompt":"Completa: Lola ___ un cuento.","art":"📖","options":["TOMA","MIMA","LEE","SUMA"],"answer":"LEE","hint":"Lola lee un cuento."}
+
+  ]
+
+ ],
+
+ [
+
+  [
+
+   {"prompt":"¿Quién toma té con Lola?","art":"☕","options":["MAMÁ","TITO","LALO","MEMO"],"answer":"MAMÁ","hint":"Mamá toma té con Lola.","story":"Lola toma té. Mamá toma té."},
+
+   {"prompt":"¿Qué usa Tito?","art":"🏍️","options":["EL DADO","LA MESA","LA MOTO","LA TELA"],"answer":"LA MOTO","hint":"Tito usa la moto.","story":"Tito tiene una moto. Tito la usa."},
+
+   {"prompt":"¿Quién toma el dado?","art":"🎲","options":["TITO","LALO","LOLA","MEMO"],"answer":"LALO","hint":"Lalo toma el dado.","story":"Memo tiene un dado. Lalo toma el dado."},
+
+   {"prompt":"¿Qué toma Lola?","art":"🧳","options":["LA MALETA","LA MESA","LA TELA","LA MOTO"],"answer":"LA MALETA","hint":"Lola toma la maleta.","story":"Mamá tiene una maleta. Lola toma la maleta."}
+
+  ],
+
+  [
+
+   {"prompt":"¿Qué hace Lola?","art":"📖","options":["LEE","MIMA","TOMA","SUMA"],"answer":"LEE","hint":"Lola lee.","story":"Lola lee. Tito suma dos."},
+
+   {"prompt":"¿Qué prepara mamá?","art":"🥣","options":["LA MESA","LA MOTO","LA TELA","LA MASA"],"answer":"LA MASA","hint":"Mamá prepara la masa.","story":"Mamá amasa la masa. La masa está lista."},
+
+   {"prompt":"¿Qué le da Lalo a Tito?","art":"🍅","options":["UNA MOTO","UN TOMATE","UN DADO","UNA MALETA"],"answer":"UN TOMATE","hint":"Lalo le da un tomate.","story":"Lalo le da un tomate a Tito. Tito lo toma."},
+
+   {"prompt":"¿A quién saluda Memo?","art":"👋","options":["A LOLA","A MAMÁ","A LALO","A TITO"],"answer":"A LOLA","hint":"Memo saluda a Lola.","story":"Memo saluda a Lola. Lola le da la mano."}
+
+  ],
+
+  [
+
+   {"prompt":"¿Qué mira Dane?","art":"🌙","options":["LA MESA","LA LUNA","LA MALETA","LA MOTO"],"answer":"LA LUNA","hint":"Dane mira la luna.","story":"Dane mira la luna. La luna brilla."},
+
+   {"prompt":"¿Qué hace Chuy?","art":"📖","options":["ESCUCHA","DUERME","COME","SUMA"],"answer":"ESCUCHA","hint":"Chuy escucha a Dane.","story":"Dane lee un cuento. Chuy la escucha."},
+
+   {"prompt":"¿Qué hay en la maleta?","art":"🪙","options":["TELAS","TOMATES","DADOS","MONEDAS"],"answer":"MONEDAS","hint":"Hay monedas.","story":"Dane y Chuy tienen una maleta. La maleta está llena de monedas."},
+
+   {"prompt":"¿Qué ven en el mapa?","art":"🏰","options":["UNA MESA","UN DADO","UNA MOTO","UN CASTILLO"],"answer":"UN CASTILLO","hint":"Ven un castillo dorado.","story":"Dane y Chuy miran el mapa. Ven un castillo dorado."}
+
+  ]
+
+ ],
+
+ [
+
+  [
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["ME","DE","LE","TE"],"answer":"ME","hint":"La sílaba es ME.","listen":"me"},
+
+   {"prompt":"Escucha y elige la sílaba que suena.","art":"🎧","options":["TO","SO","DO","LO"],"answer":"DO","hint":"La sílaba es DO.","listen":"do"}
+
+  ],
+
+  [
+
+   {"prompt":"Forma la palabra TOMATE.","art":"🍅","options":["TO","ME","MA","TE","TA"],"answer":"TOMATE","hint":"TO-MA-TE.","build":["TO","MA","TE"],"listen":"tomate"},
+
+   {"prompt":"Forma la palabra SALUDO.","art":"👋","options":["LA","DO","DE","SA","LU"],"answer":"SALUDO","hint":"SA-LU-DO.","build":["SA","LU","DO"],"listen":"saludo"}
+
+  ],
+
+  [
+
+   {"prompt":"Ordena las palabras de la oración.","art":"🤗","options":["MAMÁ","TOMA","MIMA","MI","ME"],"answer":"MI MAMÁ ME MIMA","hint":"Mi mamá me mima.","build":["MI","MAMÁ","ME","MIMA"],"buildLabel":"palabras","listen":"Mi mamá me mima."},
+
+   {"prompt":"¿Qué hace Dane?","art":"📖","options":["LEE","DUERME","COME","SUMA"],"answer":"LEE","hint":"Dane lee.","story":"Dane lee. Chuy mira el mapa."},
+
+   {"prompt":"Ordena las palabras de la oración.","art":"🏰","options":["DANE","LEE","UN","MOTO","CUENTO"],"answer":"DANE LEE UN CUENTO","hint":"Dane lee un cuento.","build":["DANE","LEE","UN","CUENTO"],"buildLabel":"palabras","listen":"Dane lee un cuento."}
+
+  ]
+
+ ]
+
+];
 
 levels.forEach((level,i)=>{level.questions=QUESTION_BANK[i]});
 
 const TOTAL_ACTIVITIES=QUESTION_BANK.flat(2).length;
 
-const SAVE_KEY="danely-academy-v3";
+const SAVE_KEY="danely-academy-v4";
 
-const freshSave=()=>({activities:levels.map(()=>[0,0,0]),completed:levels.map(()=>[false,false,false]),collected:{},coins:0,world:0,sound:true,character:"dane"});
+const freshSave=()=>({activities:levels.map(()=>[0,0,0]),completed:levels.map(()=>[false,false,false]),collected:{},coins:0,world:0,sound:true,character:"dane",companion:"chuy",scene:"auto"});
 
 let save=freshSave();
+
+try{const old=JSON.parse(localStorage.getItem("danely-academy-v3"));if(old){if(["dane","chuy","dino"].includes(old.character))save.character=old.character==="dino"?"dane-20":old.character;if(typeof old.sound==="boolean")save.sound=old.sound;}}catch(e){}
 
 try{
 
@@ -238,17 +544,41 @@ let mapMode=true;let joystickX=0,activeStick=null;
 
 let world=Math.min(5,Math.max(0,Number(save.world)||0));let current=levels[world], player={x:120,y:floor,vx:0,vy:0,face:1,grounded:true},camera=0,keys={left:false,right:false,jump:false},stageCoin=0,last=0,elapsed=0,modalOpen=false,quiz=null,practiceActivities=[0,0,0],practice=false,toastTimeout=0;
 
-const characters=[{id:"dane",name:"Danely",label:"Aventurera",image:"dane-idle.webp"},{id:"chuy",name:"Chuy",label:"Compañero",image:"chuy-idle.webp"},{id:"dino",name:"Dane dinosaurio",label:"Traje del libro",image:"dino.webp"}];
+const storyTitles=["Mundo de videojuegos","Prisión de los dulces","Torre imposible de saltar","Bloque sorpresa","Zombis bailarines","Monstruo de los juguetes","Aventura de las 99 noches","Danely pequeñita","Carrera de autos locos","Isla de los bloques de la suerte","Tiburón amistoso","Castillo de hielo","Fantasma de las cosquillas","Huevo legendario","Fábrica de helados gigantes","Rescate de Chuy Mine","Videojuego al revés","Tesoro de la amistad","Princesa gamer y dragón","Gran sueño de Dane y Chuy"];
+
+const characters=[{"id":"dane","name":"Danely","label":"Mundo de videojuegos","image":"dane-idle.webp","story":1,"who":"dane","pose":"dane"},{"id":"chuy","name":"Chuy","label":"Mundo de videojuegos","image":"chuy-idle.webp","story":1,"who":"chuy","pose":"chuy"},{"id":"dane-02","name":"Danely","label":"Prisión de los dulces","image":"dane-02.webp","story":2,"who":"dane","pose":null},{"id":"chuy-02","name":"Chuy","label":"Prisión de los dulces","image":"chuy-idle.webp","story":2,"who":"chuy","pose":"chuy"},{"id":"dane-03","name":"Danely","label":"Torre imposible de saltar","image":"dane-03.webp","story":3,"who":"dane","pose":null},{"id":"chuy-03","name":"Chuy","label":"Torre imposible de saltar","image":"chuy-03.webp","story":3,"who":"chuy","pose":null},{"id":"dane-04","name":"Danely","label":"Bloque sorpresa","image":"dane-04.webp","story":4,"who":"dane","pose":null},{"id":"chuy-04","name":"Chuy","label":"Bloque sorpresa","image":"chuy-04.webp","story":4,"who":"chuy","pose":null},{"id":"dane-05","name":"Danely","label":"Zombis bailarines","image":"dane-05.webp","story":5,"who":"dane","pose":null},{"id":"chuy-05","name":"Chuy","label":"Zombis bailarines","image":"chuy-05.webp","story":5,"who":"chuy","pose":null},{"id":"dane-06","name":"Danely","label":"Monstruo de los juguetes","image":"dane-06.webp","story":6,"who":"dane","pose":null},{"id":"chuy-06","name":"Chuy","label":"Monstruo de los juguetes","image":"chuy-06.webp","story":6,"who":"chuy","pose":null},{"id":"dane-07","name":"Danely","label":"Aventura de las 99 noches","image":"dane-07.webp","story":7,"who":"dane","pose":null},{"id":"chuy-07","name":"Chuy","label":"Aventura de las 99 noches","image":"chuy-07.webp","story":7,"who":"chuy","pose":null},{"id":"dane-08","name":"Danely","label":"Danely pequeñita","image":"dane-08.webp","story":8,"who":"dane","pose":null},{"id":"chuy-08","name":"Chuy","label":"Danely pequeñita","image":"chuy-08.webp","story":8,"who":"chuy","pose":null},{"id":"dane-09","name":"Danely","label":"Carrera de autos locos","image":"dane-09.webp","story":9,"who":"dane","pose":null},{"id":"chuy-09","name":"Chuy","label":"Carrera de autos locos","image":"chuy-09.webp","story":9,"who":"chuy","pose":null},{"id":"dane-10","name":"Danely","label":"Isla de los bloques de la suerte","image":"dane-10.webp","story":10,"who":"dane","pose":null},{"id":"chuy-10","name":"Chuy","label":"Isla de los bloques de la suerte","image":"chuy-10.webp","story":10,"who":"chuy","pose":null},{"id":"dane-11","name":"Danely","label":"Tiburón amistoso","image":"dane-11.webp","story":11,"who":"dane","pose":null},{"id":"chuy-11","name":"Chuy","label":"Tiburón amistoso","image":"chuy-11.webp","story":11,"who":"chuy","pose":null},{"id":"dane-12","name":"Danely","label":"Castillo de hielo","image":"dane-12.webp","story":12,"who":"dane","pose":null},{"id":"chuy-12","name":"Chuy","label":"Castillo de hielo","image":"chuy-12.webp","story":12,"who":"chuy","pose":null},{"id":"dane-13","name":"Danely","label":"Fantasma de las cosquillas","image":"dane-13.webp","story":13,"who":"dane","pose":null},{"id":"chuy-13","name":"Chuy","label":"Fantasma de las cosquillas","image":"chuy-13.webp","story":13,"who":"chuy","pose":null},{"id":"dane-14","name":"Danely","label":"Huevo legendario","image":"dane-14.webp","story":14,"who":"dane","pose":null},{"id":"chuy-14","name":"Chuy","label":"Huevo legendario","image":"chuy-14.webp","story":14,"who":"chuy","pose":null},{"id":"dane-15","name":"Danely","label":"Fábrica de helados gigantes","image":"dane-15.webp","story":15,"who":"dane","pose":null},{"id":"chuy-15","name":"Chuy","label":"Fábrica de helados gigantes","image":"chuy-15.webp","story":15,"who":"chuy","pose":null},{"id":"dane-16","name":"Danely","label":"Rescate de Chuy Mine","image":"dane-16.webp","story":16,"who":"dane","pose":null},{"id":"chuy-16","name":"Chuy","label":"Rescate de Chuy Mine","image":"chuy-16.webp","story":16,"who":"chuy","pose":null},{"id":"dane-17","name":"Danely","label":"Videojuego al revés","image":"dane-17.webp","story":17,"who":"dane","pose":null},{"id":"chuy-17","name":"Chuy","label":"Videojuego al revés","image":"chuy-17.webp","story":17,"who":"chuy","pose":null},{"id":"dane-18","name":"Danely","label":"Tesoro de la amistad","image":"dane-18.webp","story":18,"who":"dane","pose":null},{"id":"chuy-18","name":"Chuy","label":"Tesoro de la amistad","image":"chuy-18.webp","story":18,"who":"chuy","pose":null},{"id":"dane-19","name":"Danely","label":"Princesa gamer y dragón","image":"dane-19.webp","story":19,"who":"dane","pose":null},{"id":"chuy-19","name":"Chuy","label":"Princesa gamer y dragón","image":"chuy-19.webp","story":19,"who":"chuy","pose":null},{"id":"dane-20","name":"Danely","label":"Gran sueño de Dane y Chuy","image":"dane-20.webp","story":20,"who":"dane","pose":null},{"id":"chuy-20","name":"Chuy","label":"Gran sueño de Dane y Chuy","image":"chuy-20.webp","story":20,"who":"chuy","pose":null}];
+
+const companions=[{"id":"chuy","name":"Chuy Mine","image":"chuy-idle.webp","pose":"chuy"},{"id":"dane","name":"Danely","image":"dane-idle.webp","pose":"dane"},{"id":"fox","name":"Zorrito alado","image":"pet-fox.webp"},{"id":"robot","name":"Robot de la torre","image":"pet-robot.webp"},{"id":"teddy","name":"Osito de la suerte","image":"pet-teddy.webp"},{"id":"butterfly","name":"Mariposa mágica","image":"pet-butterfly.webp"},{"id":"shark","name":"Tiburón amistoso","image":"pet-shark.webp"},{"id":"octopus","name":"Pulpo del océano","image":"pet-octopus.webp"},{"id":"turtle","name":"Tortuguita del océano","image":"pet-turtle.webp"},{"id":"snow","name":"Muñeco de nieve","image":"pet-snow.webp"},{"id":"ghost","name":"Fantasmita de las cosquillas","image":"pet-ghost.webp"},{"id":"dragon","name":"Dragón del huevo legendario","image":"pet-dragon.webp"},{"id":"rainbowdragon","name":"Dragón de colores","image":"pet-rainbowdragon.webp"},{"id":"dreamdragon","name":"Dragón del gran sueño","image":"pet-dreamdragon.webp"}];
 
 const positions=[[17,79],[50,79],[83,79],[83,37],[50,37],[17,37]];
 
-const islandNames=["Isla de las vocales","Bosque de las sílabas","Valle de las palabras","Montaña de oraciones","Reino de los cuentos","Castillo final"];
+const islandNames=["M y T · Videojuegos","S, L, D · Dulces","Palabras · Bloques","Oraciones · Hielo","Lecturas · Tesoro","Castillo · Gran sueño"];
 
-const spriteFiles=["dane-idle.webp","dane-run.webp","dane-jump.webp","chuy-idle.webp","chuy-run.webp","chuy-jump.webp","dino.webp"];
+if(!characters.some(c=>c.id===save.character))save.character="dane";
+
+if(!companions.some(c=>c.id===save.companion))save.companion="chuy";
+
+if(save.scene!=="auto"&&(!Number.isInteger(Number(save.scene))||Number(save.scene)<1||Number(save.scene)>20))save.scene="auto";
+
+const spriteFiles=[...new Set(["dane-idle.webp","dane-run.webp","dane-jump.webp","chuy-idle.webp","chuy-run.webp","chuy-jump.webp",...characters.map(c=>c.image),...companions.map(c=>c.image),"book-coin.webp","book-star.webp"])];
 
 const sprites={};for(const src of spriteFiles){const img=new Image();img.src=asset(src);sprites[src]=img;}
 
-const worldBackgrounds=["forest.webp","sweets.webp","crystal.webp","mountain.webp","library.webp","castle.webp"].map(src=>{const img=new Image();img.src=asset(src);return img;});
+const sceneImage=(prefix,i)=>prefix+"-"+String(i).padStart(2,"0")+".webp";
+
+const sceneImages=storyTitles.map((_,i)=>{const img=new Image();img.src=asset(sceneImage("scene",i+1));return img;});
+
+const blockImages=storyTitles.map((_,i)=>{const img=new Image();img.src=asset(sceneImage("block",i+1));return img;});
+
+// The remaining two story settings are always selectable via the scenery tab.
+
+const sceneRoutes=[[1,3,4],[2,6,15],[10,8,9],[12,16,17],[7,11,18],[14,19,20]];
+
+const currentScene=()=>save.scene==="auto"?sceneRoutes[world][Math.min(2,Math.max(0,nextIndex()===-1?2:nextIndex()))]:Number(save.scene);
+
+const activeSceneTitle=()=>storyTitles[currentScene()-1];
+
+let wardrobeTab=characters.find(c=>c.id===save.character)?.who||"dane";
 
 const platformList=[{x:185,y:425,w:145},{x:503,y:390,w:135},{x:610,y:450,w:115},{x:925,y:415,w:150},{x:1080,y:355,w:130},{x:1410,y:420,w:130}];
 
@@ -288,7 +618,7 @@ function updateUI(){
 
  $("percent").textContent=Math.round(activityTotal()/TOTAL_ACTIVITIES*100)+"%";$("percent").title=activityTotal()+" de "+TOTAL_ACTIVITIES+" actividades";$("progressFill").style.width=activityTotal()/TOTAL_ACTIVITIES*100+"%";$("starCount").textContent=stars();$("coinCount").textContent=save.coins;$("stageCoins").textContent=stageCoin;
 
- $("worldNum").textContent=mapMode?"MAPA DEL MUNDO":"MUNDO "+(world+1);$("worldTitle").textContent=mapMode?"Mapa de aventuras":current.title;$("themeIcon").textContent=current.icon;$("stageLabel").textContent=current.zone;
+ $("worldNum").textContent=mapMode?"MAPA DEL MUNDO":"MUNDO "+(world+1);$("worldTitle").textContent=mapMode?"Mapa de aventuras":current.title;$("themeIcon").textContent=current.icon;$("stageLabel").textContent=activeSceneTitle();
 
  $("missionTitle").textContent=current.mission;$("missionDescription").textContent=current.desc;
 
@@ -298,7 +628,7 @@ function updateUI(){
 
  $("worldsCount").textContent=completeCount()+" de 6 mundos";$("worldList").innerHTML=levels.map((_,i)=>row(i)).join("");
 
- $("mapNodes").innerHTML=mapMarkup();$("stage").classList.toggle("map-open",mapMode);$("mapScreen").hidden=!mapMode;$("mapButton").innerHTML=mapMode?"<span>▶</span> Ir al juego":"<span>🗺</span> Mapa de mundos";$("footerHint").textContent=mapMode?"Selecciona una isla y supera sus retos de lectura.":"Recoge monedas y abre portales para avanzar.";let ch=characters.find(c=>c.id===save.character)||characters[0];$("selectedCharacter").textContent=ch.name+" · Seleccionar";$("brandAvatar").src=asset(ch.image);
+ $("mapNodes").innerHTML=mapMarkup();$("stage").classList.toggle("map-open",mapMode);$("mapScreen").hidden=!mapMode;$("mapButton").innerHTML=mapMode?"<span>▶</span> Ir al juego":"<span>🗺</span> Mapa de mundos";$("footerHint").textContent=mapMode?"Selecciona una isla y supera sus retos de lectura.":"Recoge monedas y abre portales para avanzar.";let ch=characters.find(c=>c.id===save.character)||characters[0];$("selectedCharacter").textContent=ch.name+" · "+(companions.find(c=>c.id===save.companion)?.name||"Chuy Mine");$("brandAvatar").src=asset(ch.image);
 
  $("soundButton").textContent=save.sound?"♫":"♪̸";$("soundButton").setAttribute("aria-label",save.sound?"Desactivar sonido":"Activar sonido");
 
@@ -312,7 +642,47 @@ function closeModal(){const wasOpen=modalOpen;modalOpen=false;$("overlay").hidde
 
 function showMap(){resetJoystick();closeModal();mapMode=true;keys.left=keys.right=keys.jump=false;updateUI();}
 
-function showCharacters(){openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><h2 id="modalTitle">Elige a tu aventurero</h2><p>Juega con tus personajes favoritos del multiverso.</p><div class="avatar-grid">'+characters.map(c=>'<button class="avatar-card '+(save.character===c.id?"active":"")+'" data-char="'+c.id+'"><img src="'+asset(c.image)+'" alt=""><b>'+c.name+'</b><small>'+c.label+'</small></button>').join("")+'</div><button class="primary-btn" data-close>Volver a la aventura</button>');}
+const vowelExamples={A:"A de avión",E:"E de elefante",I:"I de isla",O:"O de oso",U:"U de uva"};
+
+function showVowelReview(){
+
+ quiz=null;
+
+ openModal('<button class="modal-close" data-close aria-label="Cerrar repaso">×</button><div class="quiz-mark">SOLO SI QUIERES PRACTICAR</div><h2 id="modalTitle">¡Ya conoces las vocales!</h2><p>Toca cada vocal para escucharla. Este repaso no bloquea tu aventura ni cambia tus estrellas.</p><div class="vowel-options">'+Object.keys(vowelExamples).map(v=>'<button class="option" data-review-vowel="'+v+'" aria-label="Escuchar '+v+'">'+v+'</button>').join("")+'</div><div class="vowel-feedback" id="vowelFeedback" role="status">A · E · I · O · U</div><button class="primary-btn" data-close>¡Vamos a las sílabas!</button>');
+
+}
+
+function speakQuestion(q,requested=false){
+
+ if(q.listen){speak(q.prompt+" "+q.listen);return;}
+
+ if(q.story){speak(requested?q.story+" "+q.prompt:"Lee el texto despacio y responde. Si necesitas ayuda, puedes escucharlo.");return;}
+
+ speak(q.prompt);
+
+}
+
+function showCharacters(tab){
+
+ if(typeof tab==="string")wardrobeTab=tab;
+
+ const tabs=[["dane","Danely"],["chuy","Chuy"],["pets","Compañeros"],["scenes","Escenarios"]];
+
+ const avatarTab=wardrobeTab==="dane"||wardrobeTab==="chuy";
+
+ let cards="";
+
+ if(avatarTab)cards=characters.filter(c=>c.who===wardrobeTab).map(c=>'<button class="avatar-card '+(save.character===c.id?"active":"")+'" data-char="'+c.id+'" aria-pressed="'+(save.character===c.id)+'"><img loading="lazy" src="'+asset(c.image)+'" alt=""><b>'+html(c.name)+'</b><small>'+c.story+'. '+html(c.label)+'</small>'+(save.character===c.id?'<span class="chosen">✓ Elegido</span>':"")+'</button>').join("");
+
+ else if(wardrobeTab==="pets")cards=companions.map(c=>'<button class="avatar-card '+(save.companion===c.id?"active":"")+'" data-companion="'+c.id+'" aria-pressed="'+(save.companion===c.id)+'"><img loading="lazy" src="'+asset(c.image)+'" alt=""><b>'+html(c.name)+'</b>'+(save.companion===c.id?'<span class="chosen">✓ Elegido</span>':"")+'</button>').join("");
+
+ else cards='<button class="avatar-card scene-card '+(save.scene==="auto"?"active":"")+'" data-scene="auto"><div class="auto-world">✦</div><b>Automático</b><small>Cambia con cada portal</small></button>'+storyTitles.map((title,i)=>'<button class="avatar-card scene-card '+(Number(save.scene)===i+1?"active":"")+'" data-scene="'+(i+1)+'"><img loading="lazy" src="'+asset(sceneImage("scene",i+1))+'" alt=""><b>'+html(title)+'</b><small>Cuento '+(i+1)+'</small></button>').join("");
+
+ const char=characters.find(c=>c.id===save.character)||characters[0],comp=companions.find(c=>c.id===save.companion)||companions[0];
+
+ openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><h2 id="modalTitle">Elige tu aventura mágica</h2><div class="wardrobe-selected"><img src="'+asset(char.image)+'" alt=""><div><b>'+html(char.name)+'</b><small>'+html(char.label)+'</small></div><img src="'+asset(comp.image)+'" alt=""><div><b>Compañero</b><small>'+html(comp.name)+'</small></div></div><div class="wardrobe-tabs" role="group" aria-label="Personalizar aventura">'+tabs.map(([id,label])=>'<button class="wardrobe-tab '+(id===wardrobeTab?"active":"")+'" data-wardrobe="'+id+'" aria-pressed="'+(id===wardrobeTab)+'">'+label+'</button>').join("")+'</div><p class="wardrobe-hint">'+(avatarTab?"20 aventuras del libro: elige tu personaje.":wardrobeTab==="pets"?"Elige quién te acompañará por los mundos.":"Elige cualquiera de los 20 escenarios, sin cambiar tus actividades.")+'</p><div class="avatar-grid wardrobe-grid">'+cards+'</div><button class="primary-btn" data-close>¡Vamos a jugar!</button>');
+
+}
 
 function chooseWorld(i){if(!isUnlocked(i)){notify("Completa el mundo anterior para desbloquear este portal.");return;}loadWorld(i,save.completed[i].every(Boolean));}
 
@@ -326,9 +696,9 @@ function openQuiz(idx){
 
  quiz={idx,step,q:group[step],answered:false,assembled:[]};const q=quiz.q;
 
- openModal('<button class="modal-close" data-close aria-label="Cerrar reto">×</button><div class="quiz-mark">✦ RETO '+(idx+1)+' DE 3 · ACTIVIDAD '+(step+1)+' DE '+group.length+'</div><h2 id="modalTitle">'+html(q.prompt)+'</h2>'+(q.story?'<div class="story-card">'+html(q.story)+'</div>':'')+'<div class="quiz-art '+(q.word?"word":q.storyImage?"story":"")+'">'+(q.storyImage?'<img class="story-image" src="'+asset(q.storyImage)+'" alt="Escena del cuento">':html(q.art))+'</div><button class="quiz-listen" id="quizListen">🔊 Escuchar '+(q.story?"cuento y pregunta":"pregunta")+'</button>'+(q.build?'<div class="build-slots" id="buildSlots">'+q.build.map(()=>'<span class="build-slot">?</span>').join("")+'</div>':'')+'<div class="quiz-options">'+q.options.map((v,i)=>'<button class="option" data-answer="'+i+'">'+html(v)+'</button>').join("")+'</div><div class="feedback" id="feedback" role="status">'+(q.build?"Toca las "+(q.buildLabel||"sílabas")+" en el orden correcto.":"Elige la respuesta correcta.")+'</div><button id="quizNext" class="primary-btn" hidden>Continuar</button>');
+ openModal('<button class="modal-close" data-close aria-label="Cerrar reto">×</button><div class="quiz-mark">✦ RETO '+(idx+1)+' DE 3 · ACTIVIDAD '+(step+1)+' DE '+group.length+'</div><h2 id="modalTitle">'+html(q.prompt)+'</h2>'+(q.story?'<div class="story-card">'+html(q.story)+'</div>':'')+'<div class="quiz-art '+(q.word?"word":q.storyImage?"story":"")+'">'+(q.storyImage?'<img class="story-image" src="'+asset(q.storyImage)+'" alt="Escena del cuento">':html(q.art))+'</div><button class="quiz-listen" id="quizListen">🔊 Escuchar '+(q.listen?"sonido y consigna":q.story?"texto y pregunta":"pregunta")+'</button>'+(q.listen?'<button class="quiz-listen" id="quizHint">💡 Ver pista</button>':"")+(q.build?'<div class="build-slots" id="buildSlots">'+q.build.map(()=>'<span class="build-slot">?</span>').join("")+'</div>':'')+'<div class="quiz-options">'+q.options.map((v,i)=>'<button class="option" data-answer="'+i+'">'+html(v)+'</button>').join("")+'</div><div class="feedback" id="feedback" role="status">'+(q.build?"Toca las "+(q.buildLabel||"sílabas")+" en el orden correcto.":"Elige la respuesta correcta.")+'</div><button id="quizNext" class="primary-btn" hidden>Continuar</button>');
 
- $("welcome").hidden=true;speak((q.story?q.story+" ":"")+q.prompt);
+ $("welcome").hidden=true;speakQuestion(q);
 
 }
 
@@ -392,9 +762,9 @@ $("listenButton").onclick=()=>{if(!save.sound){save.sound=true;saveGame();update
 
 $("soundButton").onclick=()=>{save.sound=!save.sound;if(!save.sound)window.speechSynthesis?.cancel();else tone();saveGame();updateUI();notify(save.sound?"Sonido activado":"Sonido desactivado");};
 
-$("helpButton").onclick=()=>openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><div class="quiz-mark">TU AVENTURA</div><h2 id="modalTitle">¿Cómo jugar?</h2><p>Arrastra el joystick a la izquierda o derecha, o usa las flechas del teclado para caminar. Pulsa espacio o SALTAR para subir a las plataformas y recoger monedas.</p><p>Acércate al portal mágico y pulsa E o ACTUAR. Completa todas las actividades de los tres portales para desbloquear un nuevo mundo. Hay 100 en total. Puedes usar Resolver reto para hacerlo sin caminar.</p><p>Las estrellas, monedas y mundos desbloqueados se guardan en este navegador.</p><button class="primary-btn" data-close>¡A jugar!</button>');
+$("helpButton").onclick=()=>openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><div class="quiz-mark">TU AVENTURA</div><h2 id="modalTitle">¿Cómo jugar?</h2><p>Arrastra el joystick a la izquierda o derecha, o usa las flechas del teclado para caminar. Pulsa espacio o SALTAR para subir a las plataformas y recoger monedas.</p><p>Acércate al portal mágico y pulsa E o ACTUAR. Completa todas las actividades de los tres portales para desbloquear un nuevo mundo. Hay 100 en total, comenzando con M y T, después S, L y D. El repaso de vocales es opcional. Puedes usar Resolver reto para hacerlo sin caminar.</p><p>Las estrellas, monedas y mundos desbloqueados se guardan en este navegador.</p><button class="primary-btn" data-close>¡A jugar!</button>');
 
-$("settingsButton").onclick=()=>openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><h2 id="modalTitle">Ajustes</h2><p>Tu progreso se guarda en este navegador.</p><button class="secondary" id="resetConfirm">Reiniciar toda la aventura</button><br><button class="primary-btn" data-close>Volver al juego</button>');
+$("settingsButton").onclick=()=>openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><h2 id="modalTitle">Ajustes</h2><p>Tu progreso de esta ruta de lectura se guarda en este navegador.</p><button class="secondary" id="resetConfirm">Reiniciar toda la aventura</button><br><button class="primary-btn" data-close>Volver al juego</button>');
 
 document.addEventListener("click",e=>{
 
@@ -402,7 +772,13 @@ document.addEventListener("click",e=>{
 
  if(b.hasAttribute("data-world"))chooseWorld(Number(b.dataset.world));
 
- if(b.hasAttribute("data-char")){save.character=b.dataset.char;saveGame();updateUI();closeModal();notify("¡Ahora juegas con "+(characters.find(c=>c.id===save.character)?.name||"Danely")+"!");}
+ if(b.hasAttribute("data-wardrobe"))showCharacters(b.dataset.wardrobe);
+
+ if(b.hasAttribute("data-char")&&characters.some(c=>c.id===b.dataset.char)){const old=characters.find(c=>c.id===save.character);save.character=b.dataset.char;const c=characters.find(c=>c.id===save.character);if(save.companion===c.who)save.companion=old?.who===c.who?(c.who==="dane"?"chuy":"dane"):old?.who||"chuy";saveGame();updateUI();showCharacters(wardrobeTab);}
+
+ if(b.hasAttribute("data-companion")&&companions.some(c=>c.id===b.dataset.companion)){save.companion=b.dataset.companion;saveGame();updateUI();showCharacters("pets");}
+
+ if(b.hasAttribute("data-scene")){save.scene=b.dataset.scene==="auto"?"auto":Number(b.dataset.scene);saveGame();updateUI();showCharacters("scenes");}
 
  if(b.hasAttribute("data-close"))closeModal();
 
@@ -410,7 +786,13 @@ document.addEventListener("click",e=>{
 
  if(b.hasAttribute("data-answer"))answer(Number(b.dataset.answer),b);
 
- if(b.id==="quizListen"&&quiz){if(!save.sound){save.sound=true;saveGame();updateUI();}speak((quiz.q.story?quiz.q.story+" ":"")+quiz.q.prompt);}
+ if(b.id==="quizListen"&&quiz){if(!save.sound){save.sound=true;saveGame();updateUI();}speakQuestion(quiz.q,true);}
+
+ if(b.id==="quizHint"&&quiz&&!quiz.answered){$("feedback").textContent=quiz.q.hint;if(save.sound)speak(quiz.q.hint);}
+
+ if(b.id==="vowelReviewButton")showVowelReview();
+
+ if(b.hasAttribute("data-review-vowel")&&vowelExamples[b.dataset.reviewVowel]){if(!save.sound){save.sound=true;saveGame();updateUI();}const example=vowelExamples[b.dataset.reviewVowel];$("vowelFeedback").textContent=example;speak(example);}
 
  if(b.id==="quizNext"&&quiz?.answered){
 
@@ -508,6 +890,18 @@ function label(text,x,y,font,color="#fff",stroke=null){ctx.font=font;ctx.textAli
 
 function groundPlatform(x,y,w,h=35){ctx.save();ctx.translate(x,y);
 
+ const block=blockImages[currentScene()-1];
+
+ if(block?.complete&&block.naturalWidth){
+
+  const gradient=ctx.createLinearGradient(0,0,0,h+25);gradient.addColorStop(0,"#755599");gradient.addColorStop(1,"#281c49");ctx.fillStyle=gradient;ctx.fillRect(0,14,w,h+18);
+
+  const step=w>400?104:Math.max(45,w/Math.ceil(w/67));for(let i=0;i<w;i+=step){let dw=Math.min(step,w-i);ctx.drawImage(block,i,-3,dw,Math.min(46,35+dw*.08));}
+
+  ctx.restore();return;
+
+ }
+
  if(platformArt.complete&&platformArt.naturalWidth){
 
   const hue=[0,325,65,185,355,30][world];
@@ -572,31 +966,33 @@ function portal(x,index){let done=progressArr()[index],active=nextIndex()===inde
 
  ctx.restore();}
 
-function coin(x,y,i){if(save.collected[world+"-"+i])return;let bob=Math.sin(elapsed/230+i)*4;ctx.save();ctx.translate(x,y+bob);let sx=.7+.3*Math.abs(Math.sin(elapsed/420+i));ctx.scale(sx,1);ellipse(0,2,13,14,"#b46b25","#945126",2);ellipse(0,-1,12,13,"#ffe079","#e5a53b",2);ellipse(0,-1,8.5,9.5,"#ffd064","#c58b29",1);star(0,-1,6,"#fff5bc","#d89c35");ctx.restore();}
+function coin(x,y,i){if(save.collected[world+"-"+i])return;let bob=Math.sin(elapsed/230+i)*4;ctx.save();ctx.translate(x,y+bob);let sx=.7+.3*Math.abs(Math.sin(elapsed/420+i));ctx.scale(sx,1);const ico=sprites["book-coin.webp"];if(ico?.complete&&ico.naturalWidth){ctx.drawImage(ico,-14,-15,28,32);ctx.restore();return;}ellipse(0,2,13,14,"#b46b25","#945126",2);ellipse(0,-1,12,13,"#ffe079","#e5a53b",2);ellipse(0,-1,8.5,9.5,"#ffd064","#c58b29",1);star(0,-1,6,"#fff5bc","#d89c35");ctx.restore();}
 
-function spriteCharacter(id,x,y,face,scale,run=false,jump=false,offset=0){
+function spriteCharacter(entry,x,y,face,scale,run=false,jump=false,offset=0){
 
- let pose=id==="dino"?"dino.webp":id+"-"+(jump?"jump":run&&Math.floor(elapsed/120)%2?"run":"idle")+".webp",im=sprites[pose]||sprites[id+"-idle.webp"];
+ if(!entry)return;
+
+ const pose=entry.pose?entry.pose+"-"+(jump?"jump":run&&Math.floor(elapsed/120)%2?"run":"idle")+".webp":entry.image,im=sprites[pose]||sprites[entry.image];
 
  if(!im||!im.complete||!im.naturalWidth)return;
 
- let h=137*scale,w=h*im.naturalWidth/im.naturalHeight,bob=run&&!jump?Math.abs(Math.sin(elapsed/95))*4:Math.sin(elapsed/380+offset)*1.6;
+ const h=137*scale,w=Math.min(h*im.naturalWidth/im.naturalHeight,180*scale),bob=run&&!jump?Math.abs(Math.sin(elapsed/95))*5:Math.sin(elapsed/380+offset)*2;
 
  ellipse(x,y+1,w*.28,5*scale,"#24193444");
 
- ctx.save();ctx.translate(x,y-bob);ctx.scale(face,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
+ ctx.save();ctx.translate(x,y-bob);ctx.scale(face,1);if(!entry.pose&&run&&!jump)ctx.rotate(Math.sin(elapsed/110)*.045);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
 
 }
 
-function girl(){let id=characters.some(c=>c.id===save.character)?save.character:"dane";spriteCharacter(id,player.x,player.y,player.face,1,Math.abs(player.vx)>10,!player.grounded);}
+function girl(){const c=characters.find(c=>c.id===save.character)||characters[0];spriteCharacter(c,player.x,player.y,player.face,1,Math.abs(player.vx)>10,!player.grounded);}
 
-function pet(){let id=save.character==="chuy"?"dane":"chuy",x=player.x-player.face*88,y=player.y+1;spriteCharacter(id,x,y,player.face,.78,Math.abs(player.vx)>10,!player.grounded,2);}
+function pet(){const c=companions.find(c=>c.id===save.companion)||companions[0],x=player.x-player.face*99,y=player.y+1;spriteCharacter(c,x,y,player.face,c.pose?.77:.49,Math.abs(player.vx)>10,!player.grounded,2);}
 
 function draw(){
 
  ctx.clearRect(0,0,W,H);
 
- let art=worldBackgrounds[world];if(!art.complete||!art.naturalWidth)art=background;if(art.complete&&art.naturalWidth){let ratio=Math.max(W/art.width,H/art.height);let bw=art.width*ratio,bh=art.height*ratio;let shift=(bw-W)?(bw-W)*(camera/(worldWidth-W))*.85:0;ctx.drawImage(art,-shift,(H-bh)/2,bw,bh);}
+ let art=sceneImages[currentScene()-1];if(!art.complete||!art.naturalWidth)art=background;if(art.complete&&art.naturalWidth){let ratio=Math.max(W/art.width,H/art.height);let bw=art.width*ratio,bh=art.height*ratio;let shift=(bw-W)?(bw-W)*(camera/(worldWidth-W))*.85:0;ctx.drawImage(art,-shift,(H-bh)/2,bw,bh);}
 
  else{let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,current.top);g.addColorStop(1,current.bottom);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=15)ctx.lineTo(x,340+k*40+Math.sin((x+camera*(.15+k*.1))/(130-k*20))*55);ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=k%2?current.hill:current.far;ctx.fill();}}
 
