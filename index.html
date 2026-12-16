@@ -1,271 +1,657 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prueba 3D mágica</title><style>body{margin:0;background:#241b48;font:16px system-ui;color:white;overflow:hidden}canvas{display:block}header{position:absolute;top:16px;left:16px;right:16px;pointer-events:none}h1{font-size:22px;margin:0}p{margin:6px 0}#status{color:#fff}button{position:absolute;bottom:20px;right:20px;padding:12px;border:0;border-radius:12px;background:#fff;color:#53258b}#pad{position:absolute;bottom:20px;left:20px;display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button,#jump{position:static;touch-action:none;font-size:20px}#jump{position:absolute;bottom:75px;right:20px}header{z-index:2;text-shadow:0 2px 5px #48316b}#pad,#jump,#reset{z-index:3}canvas{touch-action:none}#stick{position:absolute;z-index:3;bottom:32px;left:28px;width:132px;height:132px;border-radius:50%;background:#19132e66;border:2px solid #ffffff70;touch-action:none;user-select:none;display:grid;place-items:center}#knob{width:58px;height:58px;border-radius:50%;background:#ffffffa8;border:2px solid #fff;pointer-events:none;box-shadow:0 4px 12px #0003}#jump{width:78px;height:78px;border-radius:50%;background:#19132e88;color:white;border:2px solid #ffffffa0;font-size:38px;bottom:32px;right:28px;touch-action:none}#reset{bottom:125px;font-size:12px} @media(max-width:600px){#stick{width:112px;height:112px;left:16px;bottom:20px}#jump{right:16px;bottom:20px;width:68px;height:68px}#reset{bottom:100px}header p{font-size:12px}}#wardrobe{position:absolute;right:16px;top:85px;bottom:auto;z-index:5}#mission{position:absolute;z-index:10;inset:0;margin:auto;width:min(85vw,420px);height:max-content;padding:22px;border:0;border-radius:24px;background:#fff0fa;color:#502a80;box-shadow:0 12px 60px #28134e88}#mission button{position:static;margin:5px;background:#e4d3ff;font-size:22px}#mission::backdrop{background:#241b4899}#outfit{position:absolute;right:16px;top:130px;z-index:5;max-width:210px;background:#fff;color:#502a80;padding:12px;border-radius:15px}#outfit input{max-width:185px}#academyBtn{top:115px;left:16px;bottom:auto;right:auto;z-index:4}#academyMap{width:min(620px,85vw);max-height:80vh;overflow:auto;border:0;border-radius:24px;padding:20px;color:#53258b;background:#fff5fc}#academyMap button,#outfit .thumb{position:static;margin:4px;white-space:normal}#islands{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}#islands section{background:#eee3ff;border-radius:16px;padding:10px}#islands button{padding:8px}#closet{display:flex;flex-wrap:wrap;max-height:180px;overflow:auto}#closet img{width:48px;height:65px;object-fit:contain} 
+<!doctype html>
 
-header h1{font-size:clamp(18px,3vw,26px)}header{background:linear-gradient(120deg,#32205cdd,#7545a8bb);border:1px solid #ffffff55;border-radius:20px;padding:12px 16px;right:auto;max-width:75vw;box-shadow:0 6px 24px #34205b55}button{background:linear-gradient(145deg,#7849bd,#4c287e);color:white;border:1px solid #ffffff88;box-shadow:0 4px 12px #34205b44;font-weight:700}#stick{background:#35215c88}#knob{background:linear-gradient(145deg,#fff,#e4aaff)}#jump{background:linear-gradient(145deg,#bc65d9,#6740a7)}@media(max-width:600px){header{padding:8px;max-width:70vw}header p{font-size:11px}}
+<html lang="es-MX">
 
-</style><style>#rewardBtn{position:absolute;top:125px;right:20px;bottom:auto;z-index:4}#rewardPanel button{position:static;margin:5px}#rewardPanel{max-width: min(88vw,540px);border:0;border-radius:22px;padding:22px;color:#49276e;background:#fff4fc}#rewardPanel::backdrop{background:#20103999}</style><style>#celebrate{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}#celebrate span{position:absolute;top:-40px;animation:fall 1.8s ease-in forwards;font-size:28px}@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}#voiceSettings{position:fixed;top:8px;right:8px;z-index:10;max-width:90vw;background:#fff4fc;color:#49276e;border-radius:12px;padding:8px}#voiceSettings select{max-width:180px}dialog{max-height:85dvh;overflow:auto} @media(max-width:600px){#stick{width:96px;height:96px;left:12px;bottom:24px}#jump{right:12px;bottom:90px}#answers button{min-height:44px}#voiceSettings{top:auto;bottom:4px;right:4px;font-size:12px}#voiceSettings select{max-width:110px}}</style></head><body><header><h1>Fábrica mágica · V22.6</h1><p id="status">Cargando motor gráfico…</p><p>Joystick o WASD · Espacio para saltar · arrastra el escenario para girar</p></header><div id="stick" aria-label="Joystick de movimiento"><div id="knob"></div></div><button id="jump" aria-label="Saltar">↑</button><button id="reset">Restablecer cámara</button><button id="wardrobe">👗 Vestidor</button><section id="outfit" hidden>Elige hasta 20 ilustraciones GIF o PNG de Danely desde tu dispositivo. No se sube a internet.<input id="avatarFile" type="file" accept="image/gif,image/png,image/webp"><button id="clearAvatar" style="position:static">Restaurar color</button></section><dialog id="mission"><h2 id="question"></h2><div id="answers"></div><p id="feedback" aria-live="polite"></p><button id="hear">🔊 Escuchar</button><button id="closeMission">Volver</button></dialog><button id="academyBtn">🗺️ Islas mágicas</button><dialog id="academyMap"><h2>Mapa de aprendizaje</h2><p id="mapProgress"></p><div id="islands"></div><button id="mapClose">Volver</button></dialog><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module">
+<head>
 
-try{const T=await import('three');const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');const scene=new T.Scene();scene.background=new T.Color(0xb8a5ef);scene.fog=new T.Fog(0xb8a5ef,28,65);const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);camera.position.set(5,5.2,9);const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2.05;controls.minDistance=4;controls.maxDistance=24;controls.update();controls.saveState();document.querySelector('#reset').onclick=()=>controls.reset();scene.add(new T.HemisphereLight(0xffefff,0x8c66c2,2));const sun=new T.DirectionalLight(0xffe9d0,3);sun.position.set(8,15,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14});scene.add(sun);function mesh(g,c,x,y,z){const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.45}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}function box(w,h,d,c,x,y,z){return mesh(new T.BoxGeometry(w,h,d),c,x,y,z)}function ball(r,c,x,y,z){return mesh(new T.SphereGeometry(r,24,16),c,x,y,z)}const islandBase=box(22,1,18,0x9c72d8,0,-.6,0);const tiles=[];for(let x=-10;x<=10;x+=2)for(let z=-8;z<=8;z+=2)tiles.push(box(1.96,.12,1.96,(x+z)%4===0?0xf9c8e7:0xe2d6ff,x,0,z));const factoryStart=new Set(scene.children);for(const x of [-6,0,6]){box(3,3,2,0xe96eae,x,1.6,-4);box(3.4,.45,2.4,0xffc35c,x,3.3,-4);box(2,.95,.2,0x59398b,x,2,-2.95);ball(.45,0x77f4dd,x,3.9,-4);for(let i=0;i<3;i++)ball(.23,[0xffdf70,0x83e8ff,0xffa2d9][i],x-.65+i*.65,1.05,-2.85)}for(const x of [-9,9])for(const z of [-6,0,6]){mesh(new T.CylinderGeometry(.15,.22,3,16),0xfff1e4,x,1.5,z);const candy=mesh(new T.TorusGeometry(.8,.3,16,32),0xf55ca5,x,3.4,z);ball(.55,0xffd5ef,x,3.4,z)}const factoryObjects=scene.children.filter(o=>!factoryStart.has(o));const stars=[];for(let i=0;i<8;i++){const m=mesh(new T.OctahedronGeometry(.38),0xffdc55,-7+i*2,1.2,3);stars.push(m)}box(2,1.2,1.5,0x9256d6,0,.65,6);box(2.15,.4,1.65,0xffcf68,0,1.45,6);box(.3,.4,.1,0xfff4b0,0,1.1,6.8);const player=new T.Group();scene.add(player);function part(m){player.add(m);return m}const legs=[],arms=[];
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-function shape(parent,g,c,x,y,z,sx=1,sy=1,sz=1){const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.65}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m;}
+<meta name="theme-color" content="#1b1840"><meta name="description" content="Academia de lectura interactiva: una aventura 2D para aprender jugando.">
 
-const orb=(p,c,x,y,z,a,b,d)=>shape(p,new T.SphereGeometry(1,24,16),c,x,y,z,a,b,d);
+<title>Academia Mágica de Danely y Chuy · V3</title>
 
-const skin=0xffd2ae,hair=0x51312b;const body=new T.Group();player.add(body);
+<style>
 
-const shirt=orb(body,0xf58bbd,0,1.18,0,.43,.49,.28);
+:root{--bg:#1a1739;--panel:#28244e;--panel2:#332d60;--line:#413a70;--text:#fbf4ff;--muted:#c2b9e2;--purple:#a68cf9;--pink:#e88cdc;--gold:#ffcd69;--mint:#75e5c7;--round:22px}
 
-orb(body,0x638cc6,0,.86,0,.39,.23,.28);
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 28% 30%,#30234f 0,transparent 55%),linear-gradient(135deg,#201839,#151934);color:var(--text);font-family:"Trebuchet MS",system-ui,sans-serif;min-height:100vh}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;transition:transform .12s,filter .12s,background .12s;border:0}button:hover{filter:brightness(1.12)}button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #ffdb80;outline-offset:3px}button:disabled{cursor:not-allowed;filter:saturate(.45);opacity:.56}[hidden]{display:none!important}.app{max-width:1700px;margin:auto;min-height:100vh;padding:0 34px 20px}.topbar{height:90px;display:flex;align-items:center;gap:28px;border-bottom:1px solid #3e365f}.brand{display:flex;align-items:center;gap:12px;min-width:226px}.brand-icon{width:53px;height:53px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#d4a6ff,#8f6ff8);border:2px solid #e5caff;box-shadow:0 3px 0 #684bad,0 8px 22px #9a68e344;transform:rotate(-5deg)}.brand-icon span{font-size:36px;color:#fff5b7;text-shadow:0 3px 0 #8054c7;transform:rotate(5deg)}.brand-name{font-size:30px;line-height:1;font-weight:1000;letter-spacing:-1.4px}.brand-name span{color:#ffd37a;font-size:17px;margin-left:3px;vertical-align:top}.brand-sub{font-size:11px;font-weight:bold;letter-spacing:2.5px;color:#cbbce8;margin-top:5px}.top-progress{max-width:360px; flex:1;margin:auto}.top-progress-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:9px}.top-progress-label strong{color:#f6d3ff}.track{height:10px;border-radius:20px;background:#100d2c;overflow:hidden;border:1px solid #514578}.track>div{height:100%;background:linear-gradient(90deg,#9a79f6,#f1a0e8);border-radius:20px;transition:width .45s;width:0}.inventory{display:flex;gap:9px;align-items:center}.stat,.icon-btn{background:#2c2852;border:1px solid #494174;border-radius:14px;height:43px;min-width:48px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px}.stat strong{font-size:17px}.star{font-size:27px;color:#ffcd62;filter:drop-shadow(0 2px #b97527)}.coinIcon{font-size:16px;color:#af651b;background:#ffd36d;border:2px solid #f4a936;box-shadow:0 2px 0 #aa641d;border-radius:50%;width:23px;height:23px;display:grid;place-items:center}.icon-btn{font-weight:bold;font-size:22px;color:#ddcef9;padding:0;min-width:43px}.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:24px;padding-top:23px}.game-side{min-width:0}.world-header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px}.crumb{font-size:11px;letter-spacing:1.65px;font-weight:900;color:#c3b5ee}.crumb-divider{padding:0 8px;color:#7970a3}.world-header h1{font-size:clamp(26px,3.5vw,41px);letter-spacing:-1.4px;margin:6px 0 0;line-height:1.03}.map-btn{padding:10px 15px;display:flex;align-items:center;gap:9px;border:1px solid #66538a;background:#3a3061;border-radius:14px;font-size:14px;font-weight:800;white-space:nowrap}.map-btn span{font-size:19px}.stage{isolation:isolate;position:relative;border-radius:24px;overflow:hidden;border:3px solid #7562a1;box-shadow:0 12px 25px #100c2466,0 3px 0 #4d3a77;aspect-ratio:1100/640;background:#81d6cf;min-height:280px}.stage canvas{position:absolute;width:100%;height:100%;display:block;object-fit:fill}.stage-top{position:absolute;top:16px;left:17px;right:17px;display:flex;justify-content:space-between;pointer-events:none}.scene-pill,.stage-score{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #fff9;border-radius:30px;color:#34455d;background:#f9fbffde;box-shadow:0 3px 0 #466b8a33;font-weight:900;font-size:13px;backdrop-filter:blur(6px)}.stage-score{background:#402e5bdf;color:#fff;border-color:#d8b3ff80;font-size:15px}.stage-score span:first-child{color:#ffd065;font-size:22px}.welcome{position:absolute;left:16px;top:70px;width:min(355px,74%);display:flex;align-items:center;gap:11px;background:#fffffff0;border:2px solid #fff5;border-radius:19px;color:#32294a;padding:12px 27px 12px 12px;box-shadow:0 5px 0 #274d6933;backdrop-filter:blur(8px)}.welcome-avatar{flex-shrink:0;width:42px;height:42px;display:grid;place-items:center;background:#eed2ff;border-radius:13px;color:#8a4fd8;font-size:28px}.welcome b{font-size:15px}.welcome p{font-size:12px;margin:3px 0 0;line-height:1.3;color:#685675}.welcome button{position:absolute;right:8px;top:6px;color:#887699;background:none;font-size:22px;line-height:1}.game-bottom{position:absolute;bottom:13px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}.direction-controls,.action-controls{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}.control{height:58px;width:58px;color:#f2ecff;font-size:25px;font-weight:900;border:2px solid #c2acf1;background:#41385eda;box-shadow:0 4px 0 #211936c9;border-radius:18px;display:flex;justify-content:center;align-items:center;user-select:none;touch-action:none}.control.active,.control:active{transform:translateY(3px);background:#7053be}.control.action,.control.jump{flex-direction:column;font-size:25px;gap:0;line-height:1;background:#7c53d4e8;border-color:#ccafff}.control.action{background:#e272c3e8;border-color:#ffccf4}.control small{font-size:9px;line-height:1.1;margin-top:4px}.center-tip{background:#29203dba;border-radius:8px;padding:7px 10px;font-size:11px;color:#f2e9ff;max-width:38%;text-align:center;backdrop-filter:blur(5px);margin-bottom:2px}.center-tip span{font-size:15px}.interact-callout{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);padding:10px 15px;border-radius:14px;background:#fff1bf;box-shadow:0 4px 0 #c9a34a;color:#52402d;font-weight:900;font-size:13px;white-space:nowrap}kbd{background:#594875;color:white;border-radius:5px;padding:2px 7px;font:inherit}.game-footer{font-size:13px;padding:17px 3px 5px;display:flex;justify-content:space-between;gap:12px;align-items:center;color:#c2b9e2}.footer-hint{display:flex;align-items:center;gap:8px}.mini-star{color:#ffd26d;font-size:19px}.text-btn{background:transparent;color:#d9c6ff;font-weight:800;padding:4px 0;text-decoration:underline;text-underline-offset:3px}.sidebar{display:flex;flex-direction:column;gap:15px}.mission,.worlds-panel,.reward-banner{border:1px solid #504477;background:linear-gradient(140deg,#322955,#292548);border-radius:21px;box-shadow:0 4px 12px #100b241f;padding:18px}.section-head{display:flex;align-items:center;gap:12px}.marker-icon{display:grid;place-items:center;width:46px;height:46px;flex-shrink:0;font-size:30px;background:linear-gradient(150deg,#986ff1,#704ac9);border:1px solid #d7b8ff;border-radius:13px;color:#fbda95;text-shadow:0 2px #9563b0}.eyebrow{font-size:10px;color:#c4aaf7;letter-spacing:1.4px;font-weight:1000}.section-head h2{font-size:20px;line-height:1.13;margin:3px 0 0;letter-spacing:-.5px}.mission p{font-size:14px;margin:13px 0 17px;line-height:1.45;color:#cfc4e9}.mission-goal{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#cfc4e9}.mission-goal strong{color:#f8f1ff;font-size:14px}.mission-steps{display:flex;gap:7px;margin:9px 0 16px}.step{height:32px;flex:1;border-radius:9px;border:1px solid #524879;display:grid;place-items:center;background:#231f43;color:#675c94;font-size:22px;font-weight:900}.step.done{background:#65542d;color:#ffd66e;border-color:#c29c4c}.primary-btn{background:linear-gradient(110deg,#a77cf7,#d780df);color:#fff;text-shadow:0 1px #784ba988;border:1px solid #debbfc;box-shadow:0 4px 0 #735199;border-radius:14px;font-size:16px;font-weight:900;padding:13px 10px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}.primary-btn span{color:#fff1aa;font-size:20px}.listen-btn{background:transparent;display:flex;gap:7px;align-items:center;justify-content:center;width:100%;font-size:13px;font-weight:900;color:#deccff;padding:12px 0 0}.listen-btn span{font-size:20px;color:#f6a5e8}.worlds-panel{padding:15px 13px}.worlds-heading{display:flex;justify-content:space-between;align-items:center;margin:0 3px 11px}.worlds-heading h2{margin:0;font-size:19px;letter-spacing:-.4px}.worlds-heading span{font-size:11px;color:#c3b3e4}.world-list{display:grid;gap:5px}.world-row{display:flex;align-items:center;text-align:left;gap:10px;min-height:48px;padding:5px 8px;background:transparent;border:1px solid transparent;border-radius:12px;width:100%;color:#d7cce8}.world-row.current{background:#423564;border-color:#9876d4;color:#fff}.world-row:not(.locked):hover{background:#443767}.world-row.locked{opacity:.62;cursor:default}.world-icon{width:35px;height:35px;display:grid;place-items:center;font-size:20px;background:var(--tile,#564475);border-radius:10px;flex-shrink:0;box-shadow:inset 0 0 0 1px #fff2}.world-row.locked .world-icon{filter:saturate(.4)}.world-row .world-meta{flex:1;min-width:0}.world-row b{font-size:13px;display:block;line-height:1.15}.world-row small{font-size:11px;color:#bcaed8;display:block;margin-top:3px}.world-row .node-state{font-size:13px;color:#e6d4ff}.world-row .node-state.complete{color:#ffd270}.reward-banner{display:flex;align-items:center;gap:11px;padding:13px;background:linear-gradient(120deg,#46345c,#33284d);border-color:#735887}.reward-icon{font-size:30px}.reward-banner b{font-size:14px;color:#ffdb93}.reward-banner p{font-size:11px;color:#d6c6e6;line-height:1.35;margin:3px 0 0}
 
-const head=new T.Group();head.position.y=1.99;body.add(head);
+.overlay{position:fixed;inset:0;background:#140d2dbb;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(7px)}.modal{width:min(570px,100%);max-height:90vh;overflow:auto;border:2px solid #a78ae8;border-radius:27px;background:linear-gradient(150deg,#392b69,#251e48);box-shadow:0 12px 0 #19112a,0 20px 65px #0c082aab;padding:24px;text-align:center}.modal .modal-close{float:right;background:#544477;color:#eee2ff;border-radius:50%;width:35px;height:35px;font-size:23px;display:grid;place-items:center;line-height:1}.modal h2{font-size:clamp(24px,4vw,32px);margin:10px 0 9px;letter-spacing:-.8px;line-height:1.14}.modal p{color:#d9c9ee;line-height:1.5;font-size:15px}.quiz-mark{display:inline-flex;align-items:center;gap:7px;color:#f0c7ff;font-size:12px;font-weight:900;letter-spacing:1.3px;margin:8px 0}.quiz-art{font-size:72px;line-height:1.15;margin:8px 0;padding:15px;background:radial-gradient(ellipse,#6852a3,#35265f);border:1px solid #725ba1;border-radius:21px;min-height:100px;display:grid;place-items:center}.quiz-art.word{font-size:38px;font-weight:900;color:#ffdf87;letter-spacing:3px}.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:19px 0 12px}.option{background:#4c3c80;border:2px solid #846abb;border-radius:15px;box-shadow:0 4px #261b4d;font-size:23px;font-weight:900;padding:14px 11px;min-height:58px}.option.correct{background:#236a58;border-color:#83dfb7;box-shadow:0 4px #144c3b}.option.wrong{background:#6b3b62;border-color:#bf77aa}.feedback{min-height:23px;font-weight:900;font-size:16px;margin:11px 0;color:#ffdb9a}.feedback.good{color:#9df6c8}.quiz-listen{background:#5b448d;border:1px solid #9f82d0;border-radius:25px;color:#f2dcff;font-weight:900;padding:8px 15px;font-size:13px}.modal .primary-btn{margin-top:12px}.modal .secondary{padding:11px 14px;border-radius:12px;background:#473663;border:1px solid #8a6eb9;font-weight:800;min-width:120px;margin-top:10px}.modal-worlds{display:grid;gap:8px;margin-top:20px}.modal-worlds .world-row{background:#3c3063;border-color:#5a477f;min-height:55px;padding:8px 12px}.modal-worlds .world-row.current{border-color:#c8a5ff}.modal-worlds .world-row .world-icon{width:42px;height:42px;font-size:26px}.modal-worlds .world-row b{font-size:16px}.modal-worlds .world-row small{font-size:12px}.big-reward{font-size:85px;animation:float 1.7s ease-in-out infinite;line-height:1.2}.confetti{position:fixed;inset:0;z-index:21;pointer-events:none}.confetti i{position:absolute;top:-15px;width:10px;height:15px;animation:fall 1.8s forwards linear;border-radius:3px}.toast{position:fixed;z-index:30;bottom:25px;left:50%;transform:translate(-50%,100px);opacity:0;background:#31254e;color:#fff;border:1px solid #b997e7;padding:12px 20px;border-radius:16px;font-weight:800;transition:.25s;pointer-events:none;max-width:90%;text-align:center}.toast.show{transform:translate(-50%,0);opacity:1}@keyframes float{50%{transform:translateY(-8px)}}@keyframes fall{to{transform:translateY(110vh) rotate(400deg);opacity:.3}}
 
-orb(head,hair,0,.04,-.12,.62,.65,.48);orb(head,skin,0,0,.13,.51,.54,.43);
+@media(min-width:1450px){.game-layout{grid-template-columns:minmax(0,1fr) 335px}.sidebar{gap:18px}.mission{padding:22px}.world-row{min-height:55px}.worlds-panel{padding:18px}}
 
-for(const side of [-1,1]){orb(head,hair,side*.49,-.18,-.08,.18,.55,.25);orb(head,0xffffff,side*.19,.03,.515,.12,.15,.055);orb(head,0x382421,side*.19,.03,.56,.075,.105,.035);orb(head,0xffffff,side*.19-.02,.07,.588,.025,.03,.012);orb(head,0xf3979b,side*.31,-.15,.48,.09,.045,.025);}
+@media(max-width:1050px){.app{padding:0 20px 16px}.game-layout{grid-template-columns:minmax(0,1fr) 280px;gap:16px}.control{width:49px;height:49px;border-radius:15px}.center-tip{display:none}.topbar{gap:14px}.brand{min-width:185px}.brand-icon{width:45px;height:45px}.brand-name{font-size:25px}.brand-sub{letter-spacing:1.5px}.inventory{gap:6px}.stat{padding:0 9px}.mission{padding:15px}.welcome{top:55px}.stage-top{top:10px}}
 
-orb(head,0xb85c65,0,-.23,.52,.09,.035,.025);orb(head,hair,-.17,.36,.34,.36,.18,.19);orb(head,hair,.27,.34,.27,.26,.19,.22);
+@media(max-width:800px){.app{padding:0 13px 15px}.topbar{height:74px;flex-wrap:wrap;gap:8px}.brand{min-width:0;margin-right:auto}.brand-icon{width:40px;height:40px;border-radius:13px}.brand-icon span{font-size:28px}.brand-name{font-size:24px}.brand-sub{font-size:9px;letter-spacing:1px}.inventory{gap:5px}.stat{height:36px;min-width:41px;padding:0 7px;gap:4px}.stat strong{font-size:15px}.star{font-size:21px}.coinIcon{width:18px;height:18px;font-size:13px}.icon-btn{height:36px;min-width:36px;font-size:19px}.top-progress{display:none}.game-layout{display:block;padding-top:17px}.world-header{margin-bottom:12px}.world-header h1{font-size:29px}.crumb{font-size:9px;letter-spacing:1px}.map-btn{padding:8px 10px;font-size:12px}.stage{aspect-ratio:auto;height:clamp(340px,62vw,520px);min-height:0;border-radius:18px}.stage canvas{object-fit:fill}.sidebar{display:grid;grid-template-columns:1fr 1fr;margin-top:13px;gap:12px}.reward-banner{grid-column:1/-1}.game-footer{font-size:11px;padding-top:12px}.welcome{top:54px;left:10px;padding:9px 24px 9px 8px}.welcome-avatar{width:34px;height:34px}.welcome b{font-size:13px}.welcome p{font-size:11px}.stage-top{left:10px;right:10px}.scene-pill,.stage-score{padding:5px 10px;font-size:11px}.control{width:51px;height:51px}.section-head h2{font-size:18px}}
 
-orb(head,0xf45da5,-.18,.61,-.02,.22,.13,.12);orb(head,0xf45da5,.18,.61,-.02,.22,.13,.12);orb(head,0xffb7d9,0,.61,.06,.1,.1,.1);
+@media(max-width:500px){.app{padding:0 9px 13px}.topbar{height:66px}.brand{gap:8px}.gear{display:none}.world-header h1{font-size:24px}.crumb{font-size:8px}.map-btn{font-size:11px;gap:5px}.stage{height:320px}.stage-top{top:8px}.game-bottom{left:9px;right:9px;bottom:9px}.control{width:43px;height:43px;font-size:21px;border-radius:13px}.control small{font-size:8px}.sidebar{display:flex}.worlds-panel{padding:13px}.world-list{grid-template-columns:1fr 1fr;gap:5px}.world-row{gap:6px;padding:4px}.world-row b{font-size:12px}.world-row small{font-size:10px}.world-icon{width:31px;height:31px}.mission p{margin:9px 0 12px}.modal{padding:17px}.quiz-options{gap:9px}.option{font-size:19px}.worlds-panel .world-row .node-state{font-size:11px}}
 
-for(const side of [-1,1]){const leg=new T.Group();leg.position.set(side*.21,.8,0);body.add(leg);legs.push(leg);orb(leg,0x638cc6,0,-.15,0,.17,.23,.18);orb(leg,skin,0,-.43,0,.13,.25,.14);orb(leg,0xffffff,0,-.68,.09,.18,.13,.25);const arm=new T.Group();arm.position.set(side*.43,1.46,0);body.add(arm);arms.push(arm);orb(arm,0xf58bbd,side*.07,-.13,0,.16,.23,.16);orb(arm,skin,side*.1,-.39,0,.12,.22,.13);}
 
-const pet=new T.Group();scene.add(pet);pet.add(ball(.4,0xffa8dc,0,.5,0));for(const x of [-.23,.23]){pet.add(ball(.17,0xffa8dc,x,.87,0));pet.add(ball(.06,0x39264d,x,.57,.34));}pet.position.set(1.5,0,0);
+/* Version 2: illustrated world map and book-original characters */
 
-const factoryExtraStart=new Set(scene.children);const pipes=[],rollers=[];for(const x of [-6,0,6]){for(const side of [-1,1]){const p=mesh(new T.CylinderGeometry(.23,.23,3.6,16),0x67e3dc,x+side*1.35,2,-5.25);pipes.push(p);ball(.34,0xffcf68,x+side*1.35,3.8,-5.25);}const gear=mesh(new T.TorusGeometry(.48,.13,12,24),0xffd16a,x,2,-2.78);rollers.push(gear);for(let j=0;j<8;j++){let a=j*Math.PI/4;const tooth=box(.18,.24,.18,0xffd16a,x+Math.cos(a)*.58,2+Math.sin(a)*.58,-2.78);gear.attach(tooth);}box(2.4,.25,2.3,0x7656a5,x,.25,-1.4);for(let j=0;j<5;j++){const r=mesh(new T.CylinderGeometry(.15,.15,2.2,12),0xb8a8ef,x,.48,-2.3+j*.43);r.rotation.z=Math.PI/2;}}
+:root{--panel:#2d245d;--line:#78639d;--bg:#18112c;--gold:#ffdc82}
 
-for(let i=0;i<22;i++){let a=i*2.399;let r=23+i%4*3;const cloud=ball(2.1,0xffe6fa,Math.cos(a)*r,3+i%5,Math.sin(a)*r);cloud.scale.set(1.8,.5,1);}
+body{background:radial-gradient(ellipse at 60% 20%,#44296b 0,transparent 50%),radial-gradient(ellipse at 10% 70%,#193b63 0,transparent 60%),linear-gradient(150deg,#1d143c,#120e2c)}
 
-for(const x of [-10.5,10.5])for(let z=-8;z<=8;z+=2){ball(.28,0xffd16a,x,.4,z);}
+.topbar{border-bottom:1px solid #b997fe45;height:87px}
 
-// Decorative factory architecture, outside the walkable area.
+.brand{min-width:255px}.brand-name{font-size:29px;letter-spacing:-.7px;color:#ffebb6;text-shadow:0 2px 0 #b26b8f,0 4px 9px #0005}.brand-name span{font-size:19px;color:#eec4ff;vertical-align:baseline;letter-spacing:-.6px}.brand-sub{letter-spacing:2px;color:#f1d8fc}
 
-const movingCandy=[], beltCandy=[], sparkles=[];
+.brand-icon{width:60px;height:60px;position:relative;overflow:hidden;border:2px solid #ffda8a;background:radial-gradient(circle,#f4cdff,#9777df);transform:none;box-shadow:0 4px 0 #70439c,0 0 22px #ad85ff59}.brand-icon img{height:103px;width:auto;position:absolute;top:3px;left:50%;transform:translateX(-50%);object-fit:contain}
 
-const palette=[0xff76b9,0x74e9e1,0xffd46e,0xb69aff];
+.track{height:13px;border:1px solid #b493d0}.track>div{background:linear-gradient(90deg,#63dfd3,#b1f6ec);border-top:2px solid #dafff4}
 
-function tube(points,r,c){return mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),32,r,12,false),c,0,0,0);}
+.stat{border-color:#ae86d194;box-shadow:inset 0 0 12px #bcb0ff18;background:linear-gradient(#40265e,#26194a)}.icon-btn{border-color:#8c71bb;box-shadow:0 3px 0 #1c133a}.map-btn{border:1px solid #c3a6f5;box-shadow:0 3px 0 #392356;background:linear-gradient(#503d7d,#493068)}
 
-for(const x of [-6,0,6]){
+.world-header h1{color:#fff2cc;text-shadow:0 2px 0 #875283}.crumb{color:#dfc1ef}.stage{border:3px solid #c39def;box-shadow:0 6px 0 #4a2c77,0 12px 35px #130c2bbf,0 0 15px #a574e54d}.stage .scene-pill{border:1px solid #ffebb8;background:#fff1c9ec;color:#64446b}
 
- box(3.65,.22,2.65,0x794cb5,x,.18,-4);
+.stage-score{border-color:#f7d695b0}.mission,.worlds-panel,.reward-banner{border:1px solid #9475c380;background:linear-gradient(155deg,#493069,#2c234d);box-shadow:0 4px 0 #17102d,0 6px 16px #0d072e55}.mission{border-color:#ca9ee4a0}.marker-icon{color:#ffecae;border:1px solid #f7df9b;background:linear-gradient(#f0a0dc,#955bd6);text-shadow:0 2px 0 #9c55aa}.primary-btn{background:linear-gradient(180deg,#fa92e6,#d65ac8);border:1px solid #ffcced;text-shadow:0 2px #a537a1;box-shadow:0 4px 0 #8d3c9e, inset 0 2px 0 #ffeaff55}.primary-btn:hover{filter:brightness(1.12)}.primary-btn span{color:#fffcd7}
 
- box(3.2,.22,2.2,0xffe5ad,x,2.85,-4);
+.world-row.current{background:linear-gradient(100deg,#6b456e,#534071);border-color:#ffda96}.world-row .world-icon{border:1px solid #ffffff50}.step.done{background:linear-gradient(#644325,#705030);color:#ffdd76;border:1px solid #e8ba62}
 
- for(const side of [-1,1]){box(.18,2.5,.22,0xffcde9,x+side*1.43,1.55,-2.94);}
+.game-layout{grid-template-columns:minmax(0,1fr) 306px}.worlds-panel{padding:13px}.world-row{min-height:43px}.worlds-heading{margin-bottom:8px}.reward-banner{padding:10px 13px}.character-panel{display:flex;align-items:center;gap:12px;text-align:left;background:linear-gradient(135deg,#4a326f,#31244e);border:1px solid #a081ba;border-radius:16px;padding:6px 11px;box-shadow:0 3px #18112d;min-height:57px}.character-portraits{display:flex;position:relative;width:69px;height:49px;overflow:hidden;flex-shrink:0}.character-portraits img{position:absolute;width:auto;height:88px;top:0;filter:drop-shadow(0 2px 2px #170c2a)}.character-portraits img:first-child{left:0}.character-portraits img:last-child{right:-1px}.character-panel b{display:block;color:#ffecba;font-size:14px}.character-panel small{display:block;font-size:11px;color:#ddc8f1;margin-top:3px}.character-arrow{margin-left:auto;font-size:28px;color:#f1c1ff}
 
- const path=new T.CatmullRomCurve3([[x-1.1,3.5,-4],[x-1.1,5,-4],[x,5.5,-4],[x+1.1,5,-4],[x+1.1,3.5,-4]].map(p=>new T.Vector3(...p)));
+.map-screen{position:absolute;inset:0;z-index:3;background:#372b6f;overflow:hidden}.map-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.map-vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#201038b0 0,transparent 21%,transparent 80%,#20103870 100%)}.map-route{position:absolute;inset:0}.island-node{position:absolute;transform:translate(-50%,-50%);display:flex;justify-content:center;align-items:center;gap:6px;flex-direction:column;max-width:28%;width:max-content;padding:0;background:transparent;filter:drop-shadow(0 5px 6px #180e3e80);touch-action:manipulation}.island-node:active{transform:translate(-50%,-48%)}.island-node:hover{filter:drop-shadow(0 0 10px #fff6b1)}.island-node .node-main{padding:7px 12px;line-height:1.12;font-weight:1000;font-size:clamp(12px,1.5vw,20px);border-radius:10px;color:#603a55;background:linear-gradient(#fff2b9,#ffd189);border:2px solid #ffecaf;box-shadow:0 4px 0 #9f6a54,inset 0 0 0 1px #d69b71;text-shadow:0 1px #fff5cb;white-space:normal;text-align:center}.island-node .node-badge{display:flex;align-items:center;gap:5px;background:#46286dcb;color:#fef4d0;border:1px solid #e0c9ff;border-radius:99px;padding:4px 8px;font-size:11px;font-weight:900;box-shadow:0 2px 0 #271746}.island-node.available .node-main{border-color:white;background:linear-gradient(#fff8bb,#f4de79);animation:nodeglow 1.7s ease-in-out infinite}.island-node.locked .node-main{background:linear-gradient(#e5d6e7,#bca9cb);color:#574465;border-color:#e6d8f5;box-shadow:0 4px 0 #70577c}.island-node.complete .node-main{background:linear-gradient(#e1ffd8,#a7e29d);border-color:#e0ffd7;color:#315d4a;box-shadow:0 4px 0 #65966e}.island-node.complete .node-badge{color:#ffdd6a}.map-note{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#25173fda;border:1px solid #ba92e4;color:#f6e6ff;padding:9px 15px;border-radius:30px;font-weight:900;font-size:13px;white-space:nowrap;text-align:center;box-shadow:0 3px 0 #170f2e}.map-note span{color:#ffd974;margin-right:5px;font-size:19px}.stage.map-open .stage-top,.stage.map-open .welcome,.stage.map-open .game-bottom,.stage.map-open .interact-callout{display:none!important}.stage.map-open canvas{visibility:hidden}
 
- const glass=new T.Mesh(new T.TubeGeometry(path,48,.32,16,false),new T.MeshPhysicalMaterial({color:0xa8faff,transparent:true,opacity:.22,roughness:.12,depthWrite:false,side:T.DoubleSide}));scene.add(glass);
+@keyframes nodeglow{50%{box-shadow:0 4px 0 #9f6a54,0 0 19px #fff0a5aa,inset 0 0 0 1px #d69b71}}
 
- for(let j=0;j<5;j++){const c=ball(.19,palette[j%4],x,4,-4);movingCandy.push({c,path,phase:j/5});}
+.modal{border-color:#dfb8ee;box-shadow:0 8px 0 #271644,0 20px 65px #0c082aab;background:linear-gradient(150deg,#533278,#2e1e54)}.quiz-art{background:radial-gradient(ellipse,#8664b7,#382367);border-color:#c5a3ea}.quiz-art .story-image{max-height:180px;max-width:100%;border-radius:13px}.quiz-art.story{padding:9px;height:auto}.story-card{margin-top:10px;color:#fff4dd;font-size:19px;font-weight:800;line-height:1.55;background:#342453;border:1px solid #9677c7;border-radius:15px;padding:13px}.avatar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.avatar-card{border:2px solid #8c6bb9;border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#7f4eb0,#3c275d);overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:10px 5px;font-weight:bold;min-width:0;gap:6px}.avatar-card.active{border-color:#ffe7a6;box-shadow:0 0 18px #ffe1a055}.avatar-card img{height:160px;width:100%;object-fit:contain;object-position:center}.avatar-card b{color:#fff4cc;font-size:15px}.avatar-card small{font-size:11px;color:#e8d4fb}
 
- for(let j=0;j<4;j++){const c=ball(.18,palette[j],x,.72,-2);beltCandy.push({c,x,phase:j/4});}
+@media(max-width:1050px){.brand{min-width:210px}.brand-name{font-size:24px}.brand-name span{font-size:15px}.brand-icon{width:45px;height:45px}.brand-icon img{height:83px}.game-layout{grid-template-columns:minmax(0,1fr) 270px}.island-node .node-main{font-size:13px;padding:5px 9px}}
 
- for(let j=0;j<3;j++){const lamp=ball(.11,palette[j],x-.5+j*.5,2.65,-2.8);lamp.material.emissive.setHex(palette[j]);lamp.material.emissiveIntensity=.7;}
+@media(max-width:800px){.topbar{height:72px}.brand{min-width:0}.brand-icon{width:41px;height:41px}.brand-icon img{height:72px}.brand-name{font-size:22px}.brand-name span{font-size:13px}.brand-sub{font-size:9px;letter-spacing:1px}.game-layout{display:block}.character-panel{grid-column:1/-1}.map-note{font-size:11px;padding:6px 10px}.map-note span{font-size:15px}.island-node .node-main{font-size:12px;padding:5px 6px}.island-node .node-badge{font-size:9px;padding:2px 5px}.avatar-card img{height:110px}}
 
-}
+@media(max-width:500px){.topbar{height:64px}.brand-name{font-size:19px}.brand-name span{font-size:12px}.brand-sub{font-size:8px}.brand-icon{width:35px;height:35px}.brand-icon img{height:64px}.wardrobe{display:none}.map-note{white-space:normal;width:80%;max-width:330px}.island-node .node-main{font-size:10px;padding:4px 6px}.island-node .node-badge{font-size:8px}.world-header h1{font-size:24px}.avatar-card b{font-size:12px}.avatar-card small{font-size:10px}.avatar-card img{height:90px}}
 
-for(const x of [-11.7,11.7]){for(let z=-8;z<=8;z+=4){box(.65,5,.65,0xb77ce2,x,2.2,z);ball(.45,0xffd477,x,4.9,z);}box(.4,.3,17,0xf6b6e5,x,4.2,0);}
+.build-slots{display:flex;justify-content:center;gap:8px;margin:12px 0}.build-slot{min-width:65px;padding:11px 8px;border:2px dashed #ba9be0;background:#241a44;border-radius:12px;color:#a98dc3;font-size:23px;font-weight:900}.build-slot.filled{background:#2f7b5b;border:2px solid #8deab7;color:#e6ffda}.quiz-options .option{font-size:clamp(17px,3.4vw,23px)}
 
-for(let x=-10;x<=10;x+=4){box(.65,6,.65,0xc58ee8,x,2.8,-9.5);box(3.8,.35,.65,0xf5b5e5,x,5.6,-9.5);}
+@media(max-width:800px){.stage.map-open{height:auto;aspect-ratio:16/10;min-height:230px}.stage.map-open .map-note{bottom:8px}.stage.map-open .island-node{max-width:31%}}
 
-for(let i=0;i<9;i++){const x=-16+i*4;const z=-15;const h=2+i%3;box(2.5,h,2.5,palette[i%4],x,h/2-1,z);mesh(new T.ConeGeometry(1.9,2,8),0xf7b4dc,x,h,z);}
+@media(max-width:500px){.stage.map-open{aspect-ratio:16/11;min-height:225px}.map-note{bottom:6px}.map-screen .island-node .node-badge{max-width:100%;white-space:nowrap}}
 
-const portal=mesh(new T.TorusGeometry(1.65,.23,16,64),0x9f64ff,0,2,-8.7);portal.material.emissive.setHex(0x9f64ff);portal.material.emissiveIntensity=.8;
+.game-side>.character-panel{margin-top:7px;max-width:340px;width:100%}.game-side>.character-panel .character-portraits{width:79px;height:54px}.game-side>.character-panel .character-portraits img{height:100px}.sidebar{gap:13px}
 
-const portalDisc=mesh(new T.CircleGeometry(1.43,48),0x87e9ff,0,2,-8.72);portalDisc.material.emissive.setHex(0x66bbff);portalDisc.material.emissiveIntensity=.5;
+@media(min-width:1060px) and (max-height:960px){.mission p{margin:10px 0 13px}.mission{padding:15px}.world-row{min-height:40px}.world-row .world-icon{height:32px;width:32px}.worlds-panel{padding:12px}.mission-steps{margin:7px 0 12px}.topbar{height:80px}.game-layout{padding-top:18px}.game-footer{padding-top:13px}}
 
-for(let i=0;i<32;i++){const a=i*2.399;const c=ball(.045+i%3*.025,palette[i%4],Math.sin(a)*10,1+i%5,Math.cos(a)*8);c.material.emissive.setHex(palette[i%4]);c.material.emissiveIntensity=1;c.castShadow=false;sparkles.push({c,a,y:c.position.y});}
+@media(max-width:800px){.game-side>.character-panel{max-width:none;margin:3px 0 12px}}
 
-const factoryExtra=scene.children.filter(o=>!factoryExtraStart.has(o));
 
-const worlds=new T.Group();scene.add(worlds);
 
-const themes=['Jardín encantado','Fábrica de dulces','Bosque mágico','Reino de juguetes','Isla de dragones','Mundo submarino','Castillo de hielo','Ciudad gamer','Universo estelar','Castillo de graduación'];
+/* Controles táctiles originales: joystick circular y botones tipo mando de aventura. */
 
-const skies=[0xa9dfc9,0xb8a5ef,0x86bca5,0xf4c4e0,0xffc99e,0x72cce5,0xc6eaff,0xa2b5ed,0x514a92,0xf1c6ef];
+.game-bottom .direction-controls{align-items:flex-end}
 
-const terrainColors=[[0x92d8a1,0xc8edb0],[0xf9c8e7,0xe2d6ff],[0x467f65,0x85b98a],[0xffd3a2,0xf5a9d7],[0xb88ad9,0xf1bc83],[0x63c6d9,0xa4e7df],[0xb9e7fa,0xeafaff],[0x465a91,0x718ac6],[0x373268,0x6554a0],[0xf1c6ef,0xffe5ba]];
+.joystick{position:relative;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#30284655,#21172d88);border:2px solid #fff9;box-shadow:0 3px 10px #160c2440,inset 0 0 0 5px #ffffff12;display:grid;place-items:center;touch-action:none;user-select:none;cursor:grab}
 
-function decorateIsland(i){
+.joystick:active{cursor:grabbing}
 
- const colors=terrainColors[i];tiles.forEach((m,j)=>m.material.color.setHex(colors[(j+Math.floor(j/9))%2]));islandBase.material.color.setHex(colors[0]);
+.joystick-knob{position:absolute;width:47%;height:47%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fffc,#e9def2a8);border:2px solid #fff9;box-shadow:0 3px 12px #21122d66;pointer-events:none;transform:translate(0,0)}
 
- const add=(g,c,x,y,z)=>shape(worlds,g,c,x,y,z);
+.stick-arrow{position:absolute;font-size:24px;font-weight:800;color:#fffc;top:50%;transform:translateY(-50%);pointer-events:none}
 
- for(let j=0;j<12;j++){const x=-10+j*1.8;const z=-8.3;
+.stick-arrow.left{left:7px}.stick-arrow.right{right:7px}
 
- if(i===0||i===2){add(new T.CylinderGeometry(.13,.25,2.8,8),0x795443,x,1.4,z);add(new T.IcosahedronGeometry(1.05,1),i===0?0xf7a9d8:0x327f55,x,3,z);}
+.game-bottom .control.action,.game-bottom .control.jump{width:72px;height:72px;border-radius:50%;font-size:29px;background:radial-gradient(circle at 33% 25%,#957cd4cc,#443465e8);border:2px solid #e0d1ffa8;box-shadow:0 4px 0 #2a1d4aa8,inset 0 2px 8px #fff3}
 
- else if(i===5||i===6){const m=add(new T.ConeGeometry(.45,2.2+j%3,6),i===5?0xf39cc9:0xc4f5ff,x,1.2,z);m.rotation.z=Math.sin(j)*.22;}
+.game-bottom .control.action{background:radial-gradient(circle at 33% 25%,#e88ccedd,#8b397fbf);border-color:#f9c6f4b5}
 
- else if(i===7||i===9){add(new T.BoxGeometry(1.25,3+j%3,1.2),i===7?0x394b83:0xe9a8df,x,1.5,z);add(new T.ConeGeometry(.9,1.2,4),i===7?0x64e7f2:0x9164cb,x,3.6+j%3*.5,z);}
+.game-bottom .control small{font-size:10px}
 
- else {const m=add(new T.IcosahedronGeometry(.55+j%3*.2,0),colors[j%2],x,1+j%3*.5,z);m.rotation.z=j*.4;}
+@media(max-width:800px){.joystick{width:92px;height:92px}.game-bottom .control.action,.game-bottom .control.jump{width:65px;height:65px;font-size:26px}}
+
+@media(max-width:500px){.joystick{width:82px;height:82px}.game-bottom .control.action,.game-bottom .control.jump{width:56px;height:56px;font-size:23px}.game-bottom .control small{font-size:8px}.game-bottom .action-controls{gap:7px}.stick-arrow{font-size:21px}}
+
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="topbar">
+
+ <div class="brand"><div class="brand-icon"><img id="brandAvatar" alt="" data-academia-art="dane-idle.webp"></div><div><div class="brand-name">Danely <span>y Chuy</span></div><div class="brand-sub">ACADEMIA MÁGICA</div></div></div>
+
+ <div class="top-progress"><div class="top-progress-label"><span>Tu aventura</span><strong id="percent">0%</strong></div><div class="track"><div id="progressFill"></div></div></div>
+
+ <div class="inventory"><div class="stat"><span class="star">★</span><strong id="starCount">0</strong></div><div class="stat"><span class="coinIcon">✦</span><strong id="coinCount">0</strong></div><button class="icon-btn" id="soundButton" title="Activar o desactivar sonido" aria-label="Desactivar sonido">♫</button><button class="icon-btn wardrobe" id="characterButton" title="Elegir personaje" aria-label="Elegir personaje">👚</button><button class="icon-btn gear" id="settingsButton" title="Ajustes" aria-label="Ajustes">⚙</button></div>
+
+</header>
+
+<main class="game-layout">
+
+<section class="game-side">
+
+ <div class="world-header"><div><div class="crumb">EL MUNDO MÁGICO DE DANELY<span class="crumb-divider">/</span> <span id="worldNum">MUNDO 1</span></div><h1 id="worldTitle">Isla de las vocales</h1></div><button class="map-btn" id="mapButton"><span>🗺</span> Mapa de mundos</button></div>
+
+ <div class="stage" id="stage">
+
+  <div class="map-screen" id="mapScreen"><img class="map-art" data-academia-art="map.webp" alt="Mapa de seis islas mágicas"><div class="map-vignette"></div><div class="map-route" id="mapNodes"></div><div class="map-note"><span>✦</span> Elige una isla para comenzar tu aventura</div></div><canvas id="canvas" width="1100" height="640" aria-label="Juego 2D de plataformas, usa las flechas para caminar y espacio para saltar"></canvas>
+
+  <div class="stage-top"><div class="scene-pill"><span id="themeIcon">🌿</span> <span id="stageLabel">Pradera encantada</span></div><div class="stage-score"><span>✦</span><span id="stageCoins">0</span></div></div>
+
+  <div class="welcome" id="welcome"><div class="welcome-avatar">✦</div><div><b>¡Hola, exploradora!</b><p>Muévete a los portales y completa sus actividades de lectura.</p></div><button id="closeWelcome" aria-label="Cerrar introducción">×</button></div>
+
+  <div class="interact-callout" id="interactCallout" hidden>Presiona <kbd>E</kbd> para abrir el portal</div>
+
+  <div class="game-bottom"><div class="direction-controls"><div id="joystick" class="joystick" role="group" aria-label="Joystick táctil: arrastra a la izquierda o a la derecha"><span class="stick-arrow left">‹</span><span class="stick-arrow right">›</span><div id="joystickKnob" class="joystick-knob"></div></div></div><div class="center-tip"><span>⌨</span> Joystick o flechas · Espacio para saltar</div><div class="action-controls"><button id="interactButton" class="control action" aria-label="Interactuar con portal">✦<small>ACTUAR</small></button><button data-key="jump" class="control jump" aria-label="Saltar">↑<small>SALTAR</small></button></div></div>
+
+ </div>
+
+ <div class="game-footer"><div class="footer-hint"><span class="mini-star">★</span><span id="footerHint"> Selecciona un mundo y supera sus retos.</span></div><button class="text-btn" id="helpButton">¿Cómo jugar?</button></div>
+
+<button class="character-panel" id="characterPanel"><div class="character-portraits"><img data-academia-art="dane-idle.webp" alt="Danely"><img data-academia-art="chuy-idle.webp" alt="Chuy"></div><span><b>Mis personajes</b><small id="selectedCharacter">Danely · Seleccionar</small></span><span class="character-arrow">›</span></button></section>
+
+<aside class="sidebar">
+
+ <section class="mission"><div class="section-head"><span class="marker-icon">✦</span><div><div class="eyebrow">MISIÓN ACTUAL</div><h2 id="missionTitle">Descubre las vocales</h2></div></div>
+
+ <p id="missionDescription">Encuentra los portales mágicos y reconoce las vocales que esconden.</p>
+
+ <div class="mission-goal"><span>Actividades resueltas</span><strong id="missionCount">0 / 12</strong></div><div class="mission-steps" id="missionSteps"></div>
+
+ <button id="missionButton" class="primary-btn"><span>✦</span> Resolver reto</button>
+
+ <button id="listenButton" class="listen-btn"><span>♪</span> Escuchar instrucciones</button></section>
+
+ <section class="worlds-panel"><div class="worlds-heading"><h2>Tu camino</h2><span id="worldsCount">0 de 6 mundos</span></div><div class="world-list" id="worldList"></div></section>
+
+ <div class="reward-banner"><span class="reward-icon">🏆</span><div><b>Gran recompensa</b><p>Completa los 6 mundos y abre el castillo final.</p></div></div>
+
+</aside>
+
+</main>
+
+</div>
+
+<div class="overlay" id="overlay" hidden><section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></section></div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="academia-arte.js"></script>
+
+<script>
+
+"use strict";
+
+document.querySelectorAll("[data-academia-art]").forEach(img=>{img.src=ART[img.dataset.academiaArt]});
+
+const asset=src=>ART[src]||src;
+
+const $=id=>document.getElementById(id), canvas=$("canvas"), ctx=canvas.getContext("2d");
+
+let W=canvas.width; const H=canvas.height, floor=523, worldWidth=1600, portals=[370,790,1290];
+
+const levels=[
+
+ {title:"Isla de las vocales",short:"Vocales",mission:"Descubre las vocales",desc:"Encuentra los portales mágicos y reconoce las vocales que esconden.",zone:"Pradera encantada",icon:"🌿",tile:"#3e785e",top:"#93ddea",bottom:"#d6f4d9",hill:"#85c9a1",far:"#b0d9c9",grass:"#83ce76",soil:"#725b78",flower:"#f3a3ca",questions:[]},
+
+ {title:"Bosque de las sílabas",short:"Sílabas",mission:"Encuentra las sílabas",desc:"Escucha los sonidos y une las letras para formar sílabas.",zone:"Bosque de caramelos",icon:"🍭",tile:"#965b8b",top:"#e5a7ef",bottom:"#f8dfdc",hill:"#d9a1d7",far:"#e9c4e5",grass:"#e488b9",soil:"#744f8c",flower:"#ffeea9",questions:[]},
+
+ {title:"Valle de las palabras",short:"Palabras",mission:"Construye palabras",desc:"Ordena y reconoce sílabas para descubrir palabras completas.",zone:"Valle de los cristales",icon:"💎",tile:"#4e789c",top:"#90c9ef",bottom:"#ccf3f4",hill:"#8db0da",far:"#c3dceb",grass:"#67c6cf",soil:"#536591",flower:"#fbbaea",questions:[]},
+
+ {title:"Montaña de las oraciones",short:"Oraciones",mission:"Lee pequeñas oraciones",desc:"Lee cada oración y elige la palabra que tiene sentido.",zone:"Cumbres de las nubes",icon:"☁️",tile:"#6e78ac",top:"#bdc5ff",bottom:"#f6e1f6",hill:"#b4b7e4",far:"#d9d6fa",grass:"#a6a8ea",soil:"#635e95",flower:"#ffd99e",questions:[]},
+
+ {title:"Reino de los cuentos",short:"Cuentos",mission:"Comprende la historia",desc:"Lee una pequeña historia y encuentra sus respuestas.",zone:"Jardín de los libros",icon:"📚",tile:"#747341",top:"#ffcb8f",bottom:"#fce6c0",hill:"#c9cd86",far:"#ead7ae",grass:"#b6c66f",soil:"#79617d",flower:"#e591ad",questions:[]},
+
+ {title:"Castillo de la sabiduría",short:"Castillo final",mission:"El gran desafío",desc:"Demuestra lo que aprendiste y consigue la corona de lectura.",zone:"Castillo estelar",icon:"🏰",tile:"#867044",top:"#8a93dd",bottom:"#e6c7f9",hill:"#a39bda",far:"#c8b4e6",grass:"#b393ed",soil:"#62518b",flower:"#ffda87",questions:[]}
+
+];
+
+// Los tres portales originales de cada mundo contienen una serie de actividades.
+
+const QUESTION_BANK=[[[{"prompt":"¿Con qué vocal empieza AVIÓN?","art":"✈️","options":["O","E","U","A"],"answer":"A","hint":"A de avión."},{"prompt":"¿Con qué vocal empieza ELEFANTE?","art":"🐘","options":["I","A","O","E"],"answer":"E","hint":"E de elefante."},{"prompt":"¿Con qué vocal empieza IGLESIA?","art":"⛪","options":["O","I","A","E"],"answer":"I","hint":"I de iglesia."},{"prompt":"¿Con qué vocal empieza OSO?","art":"🐻","options":["U","O","E","A"],"answer":"O","hint":"O de oso."}],[{"prompt":"¿Con qué vocal empieza UVA?","art":"🍇","options":["E","O","U","A"],"answer":"U","hint":"U de uva."},{"prompt":"Completa la palabra: _BEJA","art":"🐝","options":["O","I","U","A"],"answer":"A","hint":"ABEJA empieza con A."},{"prompt":"Completa la palabra: _STRELLA","art":"⭐","options":["O","I","U","E"],"answer":"E","hint":"ESTRELLA empieza con E."},{"prompt":"Completa la palabra: _SLA","art":"🏝️","options":["E","U","A","I"],"answer":"I","hint":"ISLA empieza con I."}],[{"prompt":"¿Con qué vocal termina GATO?","art":"🐱","options":["E","O","A","U"],"answer":"O","hint":"GA-TO termina con O."},{"prompt":"¿Con qué vocal termina MESA?","art":"MESA","options":["E","O","A","I"],"answer":"A","hint":"ME-SA termina con A."},{"prompt":"¿Con qué vocal termina NUBE?","art":"☁️","options":["O","E","A","I"],"answer":"E","hint":"NU-BE termina con E."},{"prompt":"¿Cuál de estas parejas tiene dos vocales?","art":"🔤","options":["S O","M A","A U","P L"],"answer":"A U","hint":"A y U son vocales.","word":true}]],[[{"prompt":"¿Qué sílaba forman M + A?","art":"M + A","options":["MO","MA","ME","MI"],"answer":"MA","hint":"M con A forma MA.","word":true},{"prompt":"¿Qué sílaba forman M + E?","art":"M + E","options":["MA","MU","ME","MI"],"answer":"ME","hint":"M con E forma ME.","word":true},{"prompt":"¿Qué sílaba forman P + I?","art":"P + I","options":["PI","PA","PO","PE"],"answer":"PI","hint":"P con I forma PI.","word":true},{"prompt":"¿Qué sílaba forman S + O?","art":"S + O","options":["SE","SO","SU","SA"],"answer":"SO","hint":"S con O forma SO.","word":true},{"prompt":"¿Qué sílaba forman L + U?","art":"L + U","options":["LA","LI","LO","LU"],"answer":"LU","hint":"L con U forma LU.","word":true},{"prompt":"¿Qué sílaba forman T + E?","art":"T + E","options":["TO","TA","TI","TE"],"answer":"TE","hint":"T con E forma TE.","word":true},{"prompt":"¿Qué sílaba forman N + A?","art":"N + A","options":["NI","NE","NA","NO"],"answer":"NA","hint":"N con A forma NA.","word":true}],[{"prompt":"¿Qué sílaba falta en PA-__?","art":"🦆","options":["TE","TO","PA","MA"],"answer":"TO","hint":"PA-TO: pato."},{"prompt":"Completa MESA: ME-__","art":"ME + __","options":["PA","SA","TA","SO"],"answer":"SA","hint":"ME-SA: mesa.","word":true},{"prompt":"¿Qué sílaba falta en __-MA?","art":"🛏️","options":["PA","CA","LI","CO"],"answer":"CA","hint":"CA-MA: cama."},{"prompt":"¿Qué sílaba falta en PE-__?","art":"🐕","options":["RA","RRE","RRO","RO"],"answer":"RRO","hint":"PE-RRO: perro."},{"prompt":"¿Qué sílaba falta en __-NO?","art":"✋","options":["MI","MA","ME","MO"],"answer":"MA","hint":"MA-NO: mano."},{"prompt":"¿Qué sílaba falta en SO-__?","art":"🍲","options":["PA","PE","PI","PO"],"answer":"PA","hint":"SO-PA: sopa."},{"prompt":"¿Qué sílaba falta en __-TO?","art":"🐱","options":["GA","GO","GU","GE"],"answer":"GA","hint":"GA-TO: gato."}],[{"prompt":"¿Cuál es la primera sílaba de LUNA?","art":"🌙","options":["LU","LA","LO","NA"],"answer":"LU","hint":"LU-NA empieza con LU."},{"prompt":"¿Cuál es la primera sílaba de TAZA?","art":"☕","options":["TE","TA","TO","ZA"],"answer":"TA","hint":"TA-ZA empieza con TA."},{"prompt":"¿Cuál es la primera sílaba de SAPO?","art":"🐸","options":["SO","SA","SE","PO"],"answer":"SA","hint":"SA-PO empieza con SA."},{"prompt":"¿Cuál es la última sílaba de PUMA?","art":"🐆","options":["PA","PU","MA","ME"],"answer":"MA","hint":"PU-MA termina en MA."},{"prompt":"¿Cuál es la última sílaba de DINO?","art":"🦕","options":["NO","NA","DI","NE"],"answer":"NO","hint":"DI-NO termina en NO."},{"prompt":"¿Cuántas sílabas tiene la palabra PATO?","art":"🦆","options":["3","4","1","2"],"answer":"2","hint":"PA-TO: dos sílabas."},{"prompt":"¿Cuántas sílabas tiene la palabra PELOTA?","art":"⚽","options":["1","2","3","4"],"answer":"3","hint":"PE-LO-TA: tres sílabas."}]],[[{"prompt":"¿Qué palabra forman CA + SA?","art":"🏠","options":["CASA","SALA","CAMA","SACA"],"answer":"CASA","hint":"CA-SA: casa."},{"prompt":"¿Qué palabra forman MA + NO?","art":"✋","options":["MALO","MAMÁ","MONA","MANO"],"answer":"MANO","hint":"MA-NO: mano."},{"prompt":"¿Qué palabra forman PA + LA?","art":"🪏","options":["PAPA","PALA","LAPA","PALO"],"answer":"PALA","hint":"PA-LA: pala."},{"prompt":"¿Qué palabra forman TA + ZA?","art":"☕","options":["TIZA","TASA","TAZA","TAJO"],"answer":"TAZA","hint":"TA-ZA: taza."},{"prompt":"¿Qué palabra forman SA + PO?","art":"🐸","options":["SOPA","SAPO","PESO","SACO"],"answer":"SAPO","hint":"SA-PO: sapo."},{"prompt":"¿Qué palabra forman BO + TA?","art":"🥾","options":["BOTE","BOTA","BODA","BATO"],"answer":"BOTA","hint":"BO-TA: bota."},{"prompt":"¿Qué palabra forman NU + BE?","art":"☁️","options":["NIDO","NAVE","NUBE","NUEZ"],"answer":"NUBE","hint":"NU-BE: nube."}],[{"prompt":"Ordena las sílabas para formar PELOTA.","art":"⚽","options":["PE","MA","TA","LO"],"answer":"PELOTA","hint":"PE-LO-TA.","build":["PE","LO","TA"]},{"prompt":"Ordena las sílabas para formar TOMATE.","art":"🍅","options":["LA","TO","TE","MA"],"answer":"TOMATE","hint":"TO-MA-TE.","build":["TO","MA","TE"]},{"prompt":"Ordena las sílabas para formar PALOMA.","art":"🕊️","options":["LO","SA","PA","MA"],"answer":"PALOMA","hint":"PA-LO-MA.","build":["PA","LO","MA"]},{"prompt":"Ordena las sílabas para formar MALETA.","art":"🧳","options":["MA","TA","TO","LE"],"answer":"MALETA","hint":"MA-LE-TA.","build":["MA","LE","TA"]},{"prompt":"Ordena las sílabas para formar CAMINO.","art":"🛤️","options":["CA","PA","MI","NO"],"answer":"CAMINO","hint":"CA-MI-NO.","build":["CA","MI","NO"]},{"prompt":"Ordena las sílabas para formar MONEDA.","art":"🪙","options":["MO","DA","NE","TE"],"answer":"MONEDA","hint":"MO-NE-DA.","build":["MO","NE","DA"]},{"prompt":"Ordena las sílabas para formar MARIPOSA.","art":"🦋","options":["SA","MA","PO","TA","RI"],"answer":"MARIPOSA","hint":"MA-RI-PO-SA.","build":["MA","RI","PO","SA"]}],[{"prompt":"Elige la palabra que corresponde al dibujo.","art":"🦋","options":["MADERA","MARIPOSA","MAR","MALETA"],"answer":"MARIPOSA","hint":"MA-RI-PO-SA: mariposa."},{"prompt":"¿Qué palabra corresponde a este animal?","art":"🐰","options":["COCODRILO","CABALLO","CARACOL","CONEJO"],"answer":"CONEJO","hint":"CO-NE-JO: conejo."},{"prompt":"¿Qué palabra corresponde a esta fruta?","art":"🍌","options":["PLÁTANO","PAPAYA","PERA","PIÑA"],"answer":"PLÁTANO","hint":"PLÁ-TA-NO: plátano."},{"prompt":"¿Qué palabra corresponde a este objeto?","art":"📚","options":["LÁMPARAS","LÁPICES","LIBROS","LUNAS"],"answer":"LIBROS","hint":"LI-BROS: libros."},{"prompt":"¿Cuál de estas palabras es un animal?","art":"🐾","options":["TIGRE","TREN","MESA","TAZA"],"answer":"TIGRE","hint":"El tigre es un animal."},{"prompt":"¿Cuál de estas palabras es una fruta?","art":"🍎","options":["MONTAÑA","MONEDA","MALETA","MANZANA"],"answer":"MANZANA","hint":"La manzana es una fruta."},{"prompt":"¿Cuál de estas palabras es un objeto para escribir?","art":"✏️","options":["LEÓN","LUNA","LAGO","LÁPIZ"],"answer":"LÁPIZ","hint":"Con el lápiz podemos escribir."}]],[[{"prompt":"El gato toma ____.","art":"🐈","options":["SOL","LUNA","LECHE","SILLA"],"answer":"LECHE","hint":"El gato puede beber leche."},{"prompt":"La niña juega con una ____.","art":"👧","options":["MESA","NUBE","CAMA","PELOTA"],"answer":"PELOTA","hint":"La niña juega con una pelota."},{"prompt":"El perro mueve su ____.","art":"🐕","options":["LIBRO","NUBE","COLA","TAZA"],"answer":"COLA","hint":"El perro mueve su cola."},{"prompt":"Danely abre un ____ para leer.","art":"📖","options":["LIBRO","GLOBO","PLATO","ZAPATO"],"answer":"LIBRO","hint":"Para leer puede abrir un libro."},{"prompt":"El pájaro tiene dos ____.","art":"🐦","options":["RUEDAS","ALAS","MESAS","TRENES"],"answer":"ALAS","hint":"El pájaro tiene dos alas."},{"prompt":"Me pongo los ____ en los pies.","art":"👟","options":["LENTES","GUANTES","ZAPATOS","GORROS"],"answer":"ZAPATOS","hint":"Los zapatos se ponen en los pies."}],[{"prompt":"¿Qué hace el pez en el agua?","art":"🐟","options":["CORRE","PINTA","NADA","VUELA"],"answer":"NADA","hint":"Los peces nadan."},{"prompt":"¿Qué hace Chuy con un lápiz?","art":"✏️","options":["DUERME","BEBE","ESCRIBE","NADA"],"answer":"ESCRIBE","hint":"Con un lápiz puede escribir."},{"prompt":"Lee: «Danely riega la planta». ¿Qué riega Danely?","art":"🌱","options":["EL LIBRO","EL TREN","LA PLANTA","LA LUNA"],"answer":"LA PLANTA","hint":"Danely riega la planta."},{"prompt":"Lee: «Chuy come una pera». ¿Qué come Chuy?","art":"🍐","options":["UNA SOPA","UN PAN","UNA PERA","UNA UVA"],"answer":"UNA PERA","hint":"Chuy come una pera."},{"prompt":"Lee: «El conejo salta en el jardín». ¿Dónde salta?","art":"🐰","options":["EN EL JARDÍN","EN EL MAR","EN LA MESA","EN LA LUNA"],"answer":"EN EL JARDÍN","hint":"El conejo salta en el jardín."},{"prompt":"Lee: «La luna brilla de noche». ¿Cuándo brilla?","art":"🌙","options":["EN EL LIBRO","EN EL AGUA","DE NOCHE","EN LA MESA"],"answer":"DE NOCHE","hint":"La oración dice de noche."}],[{"prompt":"Forma la oración: Danely lee cuentos.","art":"📖","options":["CUENTOS","LEE","DANELY","SALTA"],"answer":"DANELY LEE CUENTOS","hint":"DANELY LEE CUENTOS.","build":["DANELY","LEE","CUENTOS"],"buildLabel":"palabras"},{"prompt":"Forma la oración: Chuy come uvas.","art":"🍇","options":["CHUY","NADA","UVAS","COME"],"answer":"CHUY COME UVAS","hint":"CHUY COME UVAS.","build":["CHUY","COME","UVAS"],"buildLabel":"palabras"},{"prompt":"Forma la oración: El gato duerme.","art":"🐱","options":["GATO","EL","DUERME","LUNA"],"answer":"EL GATO DUERME","hint":"EL GATO DUERME.","build":["EL","GATO","DUERME"],"buildLabel":"palabras"},{"prompt":"Forma la oración: La mariposa vuela.","art":"🦋","options":["VUELA","MARIPOSA","PEZ","LA"],"answer":"LA MARIPOSA VUELA","hint":"LA MARIPOSA VUELA.","build":["LA","MARIPOSA","VUELA"],"buildLabel":"palabras"},{"prompt":"Forma la oración: Danely cuida plantas.","art":"🌷","options":["PLANTAS","CUIDA","DANELY","ROCAS"],"answer":"DANELY CUIDA PLANTAS","hint":"DANELY CUIDA PLANTAS.","build":["DANELY","CUIDA","PLANTAS"],"buildLabel":"palabras"},{"prompt":"Forma la oración: Chuy abre cofres.","art":"🎁","options":["COFRES","CORRE","CHUY","ABRE"],"answer":"CHUY ABRE COFRES","hint":"CHUY ABRE COFRES.","build":["CHUY","ABRE","COFRES"],"buildLabel":"palabras"}]],[[{"prompt":"¿Qué dulce encontraron Danely y Chuy?","art":"🍩","options":["GOMITA","PASTEL","DONA","HELADO"],"answer":"DONA","hint":"Encontraron una dona gigante.","story":"Danely y Chuy buscaban el dulce con un corazón. Después de buscar, encontraron una dona gigante.","storyImage":"cuento-dulces.webp"},{"prompt":"¿Qué les regaló el robot?","art":"🔑","options":["UNA MONEDA","UN TREN","UNA LLAVE","UNA FLOR"],"answer":"UNA LLAVE","hint":"El robot les entregó una llave dorada.","story":"Danely respondió que la amistad crece al compartirla. El robot, contento con la respuesta, les entregó una llave dorada."},{"prompt":"¿Qué había perdido el monstruo?","art":"🧸","options":["SU LIBRO","SU OSITO","UNA CORONA","UNA LLAVE"],"answer":"SU OSITO","hint":"El monstruo perdió su osito.","story":"Danely y Chuy vieron un monstruo triste. Había perdido su osito de peluche. Lo buscaron juntos."},{"prompt":"¿Dónde estaba el osito?","art":"🧸","options":["BAJO EL AGUA","EN UN ÁRBOL","ENTRE DOS BLOQUES","EN EL CIELO"],"answer":"ENTRE DOS BLOQUES","hint":"Lo encontraron entre dos bloques.","story":"Danely y Chuy buscaron debajo de las camas y detrás de las cajas. Finalmente, encontraron el osito atrapado entre dos bloques."},{"prompt":"¿Qué les dio Chuy a los conejitos?","art":"🐰 🥕","options":["MANZANAS","UVAS","ZANAHORIAS","PAN"],"answer":"ZANAHORIAS","hint":"Chuy les dio zanahorias.","story":"Una noche llegaron conejitos temblando de frío. Danely los acercó al fuego y Chuy les regaló zanahorias."},{"prompt":"¿Qué iluminó el bosque al final?","art":"✨","options":["HELADOS","GLOBOS","LUCIÉRNAGAS","VELAS"],"answer":"LUCIÉRNAGAS","hint":"Miles de luciérnagas iluminaron el bosque.","story":"Después de muchas noches de aventuras, el bosque se iluminó con miles de luciérnagas. Los amigos hallaron un portal dorado."}],[{"prompt":"¿De qué tamaño quedó Danely?","art":"🐜","options":["COMO UNA MONTAÑA","COMO UNA CASA","COMO UNA HORMIGA","COMO UN ÁRBOL"],"answer":"COMO UNA HORMIGA","hint":"Quedó pequeñita como una hormiga.","story":"Una máquina lanzó un destello y Danely quedó del tamaño de una hormiguita. Todo a su alrededor parecía gigante."},{"prompt":"¿Quién ayudó a los amigos en el jardín?","art":"🦋","options":["UNA MARIPOSA","UN MONSTRUO","UN PEZ","UN TIBURÓN"],"answer":"UNA MARIPOSA","hint":"Pidieron ayuda a una mariposa.","story":"Danely y Chuy atravesaron un jardín de hojas gigantes. Para avanzar, pidieron ayuda a una mariposa."},{"prompt":"¿De qué color era el auto de Danely?","art":"🏎️","options":["AZUL","VERDE","ROSA","AMARILLO"],"answer":"ROSA","hint":"Danely escogió un auto rosa.","story":"En una carrera, Chuy eligió un auto azul. Danely escogió uno rosa que dejaba un camino de estrellas."},{"prompt":"¿Por qué se detuvo Danely en la carrera?","art":"🏆","options":["PARA DORMIR","PARA COMER","PARA ESCONDERSE","PARA AYUDAR"],"answer":"PARA AYUDAR","hint":"Se detuvo para ayudar a otro competidor.","story":"Danely iba en primer lugar. Vio que otro corredor estaba atascado y decidió detenerse para ayudarlo."},{"prompt":"¿Qué salió del bloque amarillo?","art":"🌱","options":["UNA CORONA","UN PEZ","UNA SEMILLA","UN LIBRO"],"answer":"UNA SEMILLA","hint":"Salió una semilla brillante.","story":"En una isla de sorpresas, Danely golpeó un bloque amarillo. De él salió una semilla brillante. Los amigos la plantaron."},{"prompt":"¿Qué hicieron para que regresara la magia?","art":"🍬","options":["DURMIERON","COMPARTIERON","CERRARON LA ISLA","SE ESCONDIERON"],"answer":"COMPARTIERON","hint":"Compartieron los tesoros con los habitantes.","story":"La magia se apagaba porque todos guardaban sus tesoros. Danely y Chuy repartieron semillas, monedas y dulces, y los bloques volvieron a brillar."}],[{"prompt":"¿Qué había perdido el tiburón?","art":"🦈","options":["SU CORONA","SU LIBRO","SU MOCHILA","SU BICICLETA"],"answer":"SU CORONA","hint":"Perdió su corona de conchas.","story":"En el fondo del mar, un tiburón estaba triste. Había perdido su corona de conchas, un regalo muy especial."},{"prompt":"¿Qué les regaló el tiburón?","art":"🐚","options":["DOS PELOTAS","DOS PERLAS","DOS MANZANAS","DOS BOTAS"],"answer":"DOS PERLAS","hint":"Les regaló dos perlas mágicas.","story":"Chuy y Danely recuperaron su corona. El tiburón agradecido los invitó al castillo y les regaló dos perlas mágicas."},{"prompt":"¿Cómo cruzaron el puente de hielo?","art":"❄️","options":["CON LOS OJOS CERRADOS","CORRIENDO","DESPACIO","SALTANDO SIN MIRAR"],"answer":"DESPACIO","hint":"Avanzaron despacio para no resbalar.","story":"Danely y Chuy encontraron un puente resbaladizo. Ella le pidió que avanzaran despacio para cruzarlo con cuidado."},{"prompt":"¿Qué quería el fantasma?","art":"👻","options":["ROMPER GLOBOS","PERDER JUGUETES","CERRAR LA PUERTA","TENER AMIGOS"],"answer":"TENER AMIGOS","hint":"El fantasma quería tener amigos.","story":"Un fantasma vivía solo porque todos salían corriendo al verlo. Danely le preguntó qué quería y él dijo que solo quería tener amigos."},{"prompt":"¿Qué nació del huevo?","art":"🥚","options":["UN DRAGÓN","UN GATO","UNA TORTUGA","UN PEZ"],"answer":"UN DRAGÓN","hint":"Nació un pequeño dragón.","story":"Danely y Chuy protegieron un huevo con manchas doradas. Cuando se agrietó, salió una cría de dragón con alas brillantes."},{"prompt":"¿Qué aprendió el dragoncito con ayuda?","art":"🐉","options":["A ESCRIBIR","A VOLAR","A NADAR","A LEER"],"answer":"A VOLAR","hint":"El dragoncito aprendió a volar un poquito.","story":"El dragón aún no sabía volar. Danely lo animó y Chuy le enseñó a mover las alas. Después de varios intentos, logró elevarse."}]],[[{"prompt":"Repaso: ¿con qué vocal comienza UNICORNIO?","art":"🦄","options":["A","O","U","E"],"answer":"U","hint":"U de unicornio."},{"prompt":"¿Qué sílaba forman R + A?","art":"R + A","options":["RE","RO","RI","RA"],"answer":"RA","hint":"R con A forma RA.","word":true},{"prompt":"¿Cuántas sílabas tiene MA-RI-PO-SA?","art":"🦋","options":["5","2","4","3"],"answer":"4","hint":"MA-RI-PO-SA tiene cuatro sílabas."}],[{"prompt":"Ordena las sílabas para formar CORONA.","art":"👑","options":["CO","NA","RO","LA"],"answer":"CORONA","hint":"CO-RO-NA.","build":["CO","RO","NA"]},{"prompt":"Completa: Danely lee un ____.","art":"📖","options":["AGUA","LIBRO","CIELO","PÁJARO"],"answer":"LIBRO","hint":"Danely lee un libro."},{"prompt":"Forma la oración: Chuy encuentra monedas.","art":"🪙","options":["CHUY","NUBES","ENCUENTRA","MONEDAS"],"answer":"CHUY ENCUENTRA MONEDAS","hint":"CHUY ENCUENTRA MONEDAS.","build":["CHUY","ENCUENTRA","MONEDAS"],"buildLabel":"palabras"}],[{"prompt":"¿Qué objeto encontró Danely en la fábrica?","art":"🍦","options":["EL MANUAL","UN ZAPATO","UN PEZ","UNA LUNA"],"answer":"EL MANUAL","hint":"Encontró el manual de la máquina.","story":"Una máquina fabricaba helados sin parar. Danely buscó el manual y descubrió qué controles debía usar."},{"prompt":"¿Qué ayudó a Chuy a cruzar la montaña?","art":"⛰️","options":["UNA NUBE","UN CUENTO","PLATAFORMAS Y CUERDA","UNA TAZA"],"answer":"PLATAFORMAS Y CUERDA","hint":"Danely preparó plataformas y una cuerda.","story":"El puente de la montaña se rompió. Danely colocó plataformas resistentes y aseguró una cuerda para ayudar a Chuy a cruzar."},{"prompt":"¿Qué cualidad mostraron Danely y Chuy?","art":"🤝","options":["DESINTERÉS","EGOÍSMO","COMPAÑERISMO","PEREZA"],"answer":"COMPAÑERISMO","hint":"Se ayudaron y trabajaron juntos.","story":"Danely y Chuy compartieron sus monedas y ayudaron a sus amigos cada vez que lo necesitaron."},{"prompt":"¿Qué puedes hacer cuando una palabra es difícil?","art":"📚","options":["SALTAR TODAS LAS PALABRAS","DEJAR DE LEER","PRACTICAR POCO A POCO","ROMPER EL LIBRO"],"answer":"PRACTICAR POCO A POCO","hint":"Practicar poco a poco y pedir ayuda nos permite aprender."}]]];
+
+levels.forEach((level,i)=>{level.questions=QUESTION_BANK[i]});
+
+const TOTAL_ACTIVITIES=QUESTION_BANK.flat(2).length;
+
+const SAVE_KEY="danely-academy-v3";
+
+const freshSave=()=>({activities:levels.map(()=>[0,0,0]),completed:levels.map(()=>[false,false,false]),collected:{},coins:0,world:0,sound:true,character:"dane"});
+
+let save=freshSave();
+
+try{
+
+ const data=JSON.parse(localStorage.getItem(SAVE_KEY));
+
+ if(data&&Array.isArray(data.activities)&&data.activities.length===6&&data.activities.every((a,i)=>Array.isArray(a)&&a.length===3&&a.every((v,j)=>Number.isInteger(v)&&v>=0&&v<=levels[i].questions[j].length))){
+
+  save={...save,...data};
+
+  save.completed=save.activities.map((row,i)=>row.map((v,j)=>v===levels[i].questions[j].length));
+
+  // Si se abre un progreso antiguo o incompleto, vuelve a la última isla disponible.
+
+  let unlocked=0;while(unlocked<5&&save.completed[unlocked].every(Boolean))unlocked++;
+
+  save.world=Math.max(0,Math.min(unlocked,Number(save.world)||0));
 
  }
 
- for(let j=0;j<10;j++){const a=j*Math.PI/5;const m=add(new T.IcosahedronGeometry(.65,0),colors[j%2],Math.cos(a)*13,-2-j%3*.6,Math.sin(a)*11);m.scale.y=2.2;}
+}catch(e){}
+
+let mapMode=true;let joystickX=0,activeStick=null;
+
+let world=Math.min(5,Math.max(0,Number(save.world)||0));let current=levels[world], player={x:120,y:floor,vx:0,vy:0,face:1,grounded:true},camera=0,keys={left:false,right:false,jump:false},stageCoin=0,last=0,elapsed=0,modalOpen=false,quiz=null,practiceActivities=[0,0,0],practice=false,toastTimeout=0;
+
+const characters=[{id:"dane",name:"Danely",label:"Aventurera",image:"dane-idle.webp"},{id:"chuy",name:"Chuy",label:"Compañero",image:"chuy-idle.webp"},{id:"dino",name:"Dane dinosaurio",label:"Traje del libro",image:"dino.webp"}];
+
+const positions=[[17,79],[50,79],[83,79],[83,37],[50,37],[17,37]];
+
+const islandNames=["Isla de las vocales","Bosque de las sílabas","Valle de las palabras","Montaña de oraciones","Reino de los cuentos","Castillo final"];
+
+const spriteFiles=["dane-idle.webp","dane-run.webp","dane-jump.webp","chuy-idle.webp","chuy-run.webp","chuy-jump.webp","dino.webp"];
+
+const sprites={};for(const src of spriteFiles){const img=new Image();img.src=asset(src);sprites[src]=img;}
+
+const worldBackgrounds=["forest.webp","sweets.webp","crystal.webp","mountain.webp","library.webp","castle.webp"].map(src=>{const img=new Image();img.src=asset(src);return img;});
+
+const platformList=[{x:185,y:425,w:145},{x:503,y:390,w:135},{x:610,y:450,w:115},{x:925,y:415,w:150},{x:1080,y:355,w:130},{x:1410,y:420,w:130}];
+
+const coinSpots=[{x:230,y:386},{x:278,y:386},{x:540,y:351},{x:580,y:351},{x:650,y:410},{x:950,y:374},{x:1000,y:374},{x:1120,y:315},{x:1168,y:315},{x:1450,y:380},{x:1500,y:380},{x:465,y:475},{x:875,y:475}];
+
+const stars=()=>save.completed.flat().filter(Boolean).length;const completeCount=()=>save.completed.filter(a=>a.every(Boolean)).length;
+
+const isUnlocked=i=>i===0||save.completed[i-1].every(Boolean);
+
+const activityProgress=()=>practice?practiceActivities:save.activities[world];
+
+const progressArr=()=>activityProgress().map((n,i)=>n>=current.questions[i].length);
+
+const activityTotal=()=>save.activities.flat().reduce((a,b)=>a+b,0);
+
+const worldActivityCount=()=>activityProgress().reduce((a,b)=>a+b,0);
+
+const worldActivityTotal=()=>current.questions.reduce((n,group)=>n+group.length,0);
+
+const nextIndex=()=>progressArr().findIndex(v=>!v);
+
+const saveGame=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}};
+
+function speak(text){if(!save.sound||!window.speechSynthesis)return;try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="es-MX";u.rate=.85;let v=window.speechSynthesis.getVoices().find(v=>v.lang==="es-MX")||window.speechSynthesis.getVoices().find(v=>v.lang.startsWith("es"));if(v)u.voice=v;window.speechSynthesis.speak(u);}catch(e){}}
+
+let audio;function tone(good=true){if(!save.sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();const now=audio.currentTime;[good?650:300,good?950:230].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.08,now+i*.11);g.gain.exponentialRampToValueAtTime(.001,now+i*.11+.18);o.connect(g);g.connect(audio.destination);o.start(now+i*.11);o.stop(now+i*.11+.19);});}catch(e){}}
+
+function notify(t){let d=$("toast");d.textContent=t;d.classList.add("show");clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>d.classList.remove("show"),2500);}
+
+function html(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+
+function row(i){let l=levels[i],n=save.completed[i].filter(Boolean).length,locked=!isUnlocked(i);return '<button class="world-row '+(i===world?"current ":"")+(locked?"locked":"")+'" data-world="'+i+'" '+(locked?'aria-disabled="true"':'')+' style="--tile:'+l.tile+'"><span class="world-icon">'+l.icon+'</span><span class="world-meta"><b>'+l.short+'</b><small>'+(locked?"Bloqueado":n===3?"Completado":i===world?"En aventura":"Disponible")+'</small></span><span class="node-state '+(n===3?"complete":"")+'">'+(locked?"🔒":n===3?"★":i===world?"●":"○")+'</span></button>'}
+
+function mapMarkup(){return levels.map((l,i)=>{let n=save.completed[i].filter(Boolean).length,locked=!isUnlocked(i),cls=locked?"locked":n===3?"complete":"available";return '<button class="island-node '+cls+'" style="left:'+positions[i][0]+'%;top:'+positions[i][1]+'%" data-world="'+i+'" aria-label="'+html(islandNames[i])+(locked?", bloqueado":"")+'"><span class="node-main">'+(i+1)+'. '+html(islandNames[i])+'</span><span class="node-badge">'+(locked?"🔒 Bloqueado":n===3?"★ ★ ★":i===world?"▶ Jugar · "+n+"/3":"★ "+n+"/3")+'</span></button>';}).join("");}
+
+function updateUI(){
+
+ $("percent").textContent=Math.round(activityTotal()/TOTAL_ACTIVITIES*100)+"%";$("percent").title=activityTotal()+" de "+TOTAL_ACTIVITIES+" actividades";$("progressFill").style.width=activityTotal()/TOTAL_ACTIVITIES*100+"%";$("starCount").textContent=stars();$("coinCount").textContent=save.coins;$("stageCoins").textContent=stageCoin;
+
+ $("worldNum").textContent=mapMode?"MAPA DEL MUNDO":"MUNDO "+(world+1);$("worldTitle").textContent=mapMode?"Mapa de aventuras":current.title;$("themeIcon").textContent=current.icon;$("stageLabel").textContent=current.zone;
+
+ $("missionTitle").textContent=current.mission;$("missionDescription").textContent=current.desc;
+
+ const n=progressArr().filter(Boolean).length;$("missionCount").textContent=worldActivityCount()+" / "+worldActivityTotal();$("missionSteps").innerHTML=progressArr().map(c=>'<div class="step '+(c?"done":"")+'">★</div>').join("");
+
+ $("missionButton").innerHTML=mapMode?'<span>✦</span> Entrar al mundo':n===3?'<span>★</span> '+(world<5?"Continuar aventura":"Ver recompensa"):'<span>✦</span> Resolver reto';
+
+ $("worldsCount").textContent=completeCount()+" de 6 mundos";$("worldList").innerHTML=levels.map((_,i)=>row(i)).join("");
+
+ $("mapNodes").innerHTML=mapMarkup();$("stage").classList.toggle("map-open",mapMode);$("mapScreen").hidden=!mapMode;$("mapButton").innerHTML=mapMode?"<span>▶</span> Ir al juego":"<span>🗺</span> Mapa de mundos";$("footerHint").textContent=mapMode?"Selecciona una isla y supera sus retos de lectura.":"Recoge monedas y abre portales para avanzar.";let ch=characters.find(c=>c.id===save.character)||characters[0];$("selectedCharacter").textContent=ch.name+" · Seleccionar";$("brandAvatar").src=asset(ch.image);
+
+ $("soundButton").textContent=save.sound?"♫":"♪̸";$("soundButton").setAttribute("aria-label",save.sound?"Desactivar sonido":"Activar sonido");
 
 }
 
-let activeWorld=-1;
+function loadWorld(i,repeat=false){resetJoystick();if(!isUnlocked(i)){notify("Completa el mundo anterior para desbloquearlo.");return;}world=i;save.world=i;current=levels[i];mapMode=false;player={x:120,y:floor,vx:0,vy:0,face:1,grounded:true};camera=0;stageCoin=0;practice=repeat;practiceActivities=[0,0,0];keys={left:false,right:false,jump:false};closeModal();$("welcome").hidden=true;saveGame();updateUI();}
 
-function buildWorld(i){if(activeWorld===i)return;activeWorld=i;for(const o of [...factoryObjects,...factoryExtra])o.visible=i===1;while(worlds.children.length){const o=worlds.children[0];worlds.remove(o);o.geometry.dispose();o.material.dispose();}scene.background.setHex(skies[i]);scene.fog.color.copy(scene.background);document.querySelector('h1').textContent=themes[i]+' · V22.6';decorateIsland(i);if(i===1)return;
+function openModal(content){resetJoystick();modalOpen=true;keys.left=keys.right=keys.jump=false;player.vx=0;$("overlay").hidden=false;$("modal").innerHTML=content;requestAnimationFrame(()=>{const b=$("modal").querySelector("button");b?.focus({preventScroll:true});});}
 
-const B=(x,y,z,w,h,d,c)=>shape(worlds,new T.BoxGeometry(w,h,d),c,x,y,z);
+function closeModal(){const wasOpen=modalOpen;modalOpen=false;$("overlay").hidden=true;quiz=null;window.speechSynthesis?.cancel();if(wasOpen&&document.activeElement?.closest("#overlay"))$("missionButton").focus({preventScroll:true});}
 
-const C=(x,y,z,r,h,c)=>shape(worlds,new T.ConeGeometry(r,h,12),c,x,y,z);
+function showMap(){resetJoystick();closeModal();mapMode=true;keys.left=keys.right=keys.jump=false;updateUI();}
 
-const S=(x,y,z,r,c)=>orb(worlds,c,x,y,z,r,r,r);
+function showCharacters(){openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><h2 id="modalTitle">Elige a tu aventurero</h2><p>Juega con tus personajes favoritos del multiverso.</p><div class="avatar-grid">'+characters.map(c=>'<button class="avatar-card '+(save.character===c.id?"active":"")+'" data-char="'+c.id+'"><img src="'+asset(c.image)+'" alt=""><b>'+c.name+'</b><small>'+c.label+'</small></button>').join("")+'</div><button class="primary-btn" data-close>Volver a la aventura</button>');}
 
-for(const x of [-6,0,6]){const z=-4;
+function chooseWorld(i){if(!isUnlocked(i)){notify("Completa el mundo anterior para desbloquear este portal.");return;}loadWorld(i,save.completed[i].every(Boolean));}
 
-if(i===0||i===2){B(x,1,z,.45,2,.45,0x95694d);S(x,2.7,z,1.5,i===0?0xf5a9d7:0x53a879);for(let j=0;j<6;j++){let a=j*Math.PI/3;S(x+Math.cos(a)*1.2,.35,z+Math.sin(a)*1.2,.28,0xffb4df);}}
+function openQuiz(idx){
 
-else if(i===3){for(let j=0;j<3;j++)B(x, .6+j*1.1,z,2.5-j*.45,1,2.2-j*.4,palette[j]);}
+ if(idx<0){showReward();return;}
 
-else if(i===4){S(x,1.4,z,1.2,0x9a78dc);S(x,2.8,z,.75,0xffbb78);C(x-1,2.3,z,.7,1.8,0xd89bff);C(x+1,2.3,z,.7,1.8,0xd89bff);}
+ const step=activityProgress()[idx],group=current.questions[idx];
 
-else if(i===5){for(let j=0;j<5;j++){C(x+(j-2)*.45,1+j%2*.4,z,.35,2+j%2, palette[j%4]);S(x+(j-2)*.45,3+j%2*.4,z,.18,0xd9ffff);}}
+ if(step>=group.length){closeModal();return;}
 
-else if(i===6){for(let j=0;j<3;j++)C(x+(j-1)*.7,1.7,z,.75,3.4,0xb1edff);}
+ quiz={idx,step,q:group[step],answered:false,assembled:[]};const q=quiz.q;
 
-else if(i===7){B(x,2,z,2.7,4,2.2,0x5367b9);for(let j=0;j<4;j++)B(x,.7+j*.8,z+1.12,1.8,.3,.05,0x8df9f4);}
+ openModal('<button class="modal-close" data-close aria-label="Cerrar reto">×</button><div class="quiz-mark">✦ RETO '+(idx+1)+' DE 3 · ACTIVIDAD '+(step+1)+' DE '+group.length+'</div><h2 id="modalTitle">'+html(q.prompt)+'</h2>'+(q.story?'<div class="story-card">'+html(q.story)+'</div>':'')+'<div class="quiz-art '+(q.word?"word":q.storyImage?"story":"")+'">'+(q.storyImage?'<img class="story-image" src="'+asset(q.storyImage)+'" alt="Escena del cuento">':html(q.art))+'</div><button class="quiz-listen" id="quizListen">🔊 Escuchar '+(q.story?"cuento y pregunta":"pregunta")+'</button>'+(q.build?'<div class="build-slots" id="buildSlots">'+q.build.map(()=>'<span class="build-slot">?</span>').join("")+'</div>':'')+'<div class="quiz-options">'+q.options.map((v,i)=>'<button class="option" data-answer="'+i+'">'+html(v)+'</button>').join("")+'</div><div class="feedback" id="feedback" role="status">'+(q.build?"Toca las "+(q.buildLabel||"sílabas")+" en el orden correcto.":"Elige la respuesta correcta.")+'</div><button id="quizNext" class="primary-btn" hidden>Continuar</button>');
 
-else if(i===8){S(x,2,z,1.35,palette[(x+6)/6]);const ring=shape(worlds,new T.TorusGeometry(1.8,.13,12,40),0xffe4a0,x,2,z);ring.rotation.x=1.1;}
-
-else {B(x,1.8,z,2.4,3.6,2.4,0xf5c6ed);C(x,4.4,z,1.7,2,0x9b63da);B(x,1.1,z+1.22,.8,1.6,.08,0x8354ba);}}
-
-for(let j=0;j<12;j++){const x=-10+j*1.8;S(x,.35,-7.5,.27,palette[j%4]);}
+ $("welcome").hidden=true;speak((q.story?q.story+" ":"")+q.prompt);
 
 }
 
-document.querySelector('#wardrobe').onclick=()=>{const el=document.querySelector('#outfit');el.hidden=!el.hidden};
+function finishQuestion(btn){
 
-const initialExercises=[['MA','MA','PA','SA'],['ME','PE','ME','TE'],['MI','MI','LI','SI'],['MO','SO','TO','MO'],['MU','MU','LU','PU'],['MAMÁ','MAPA','MAMÁ','PAPÁ'],['MESA','MESA','MASA','META'],['MI MAMÁ ME AMA','MI PAPÁ ME AMA','MI MAMÁ ME AMA','MI MAMÁ ME MIMA']];const dialog=document.querySelector('#mission');let pending=null;
+ if(!quiz||quiz.answered)return;
 
-let learned=0;try{learned=Number(localStorage.getItem('danely-v214-practice')||0)||0}catch{}
+ quiz.answered=true;if(btn)btn.classList.add("correct");
 
-const names=['Isla de las sílabas M','Isla de las sílabas P','Isla de las sílabas S','Isla de las sílabas L','Isla de las sílabas T','Isla de las palabras','Bosque de palabras','Valle de las frases','Isla de las oraciones','Castillo mágico'];
+ document.querySelectorAll(".option").forEach(b=>b.disabled=true);
 
-const groups=[['A','E','I','O','U','MA','ME','MI','MO','MU'],['PA','PE','PI','PO','PU','MA','ME','MI','MO','MU'],['SA','SE','SI','SO','SU','LA','LE','LI','LO','LU'],['TA','TE','TI','TO','TU','NA','NE','NI','NO','NU'],['RA','RE','RI','RO','RU','DA','DE','DI','DO','DU'],['MAMÁ','PAPÁ','MESA','MAPA','PATO','SAPO','LUNA','MOTO','TELA','PALA','PELO','SOPA'],['DULCE','ROBOT','GALLETÓN','PELOTA','PALOMA','TOMATE','MALETA','MONEDA','MARIPOSA','CAMINO','CONEJO','HELADO','ESTRELLA','CASTILLO','DRAGÓN'],['MI MAMÁ','MI PAPÁ','LA LUNA','EL SAPO','MI MESA','UN GATO','LA CASA','EL SOL','UNA FLOR','MI PELOTA'],['CHUY MINE JUEGA','EL ROBOT DA LA LLAVE','MI MAMÁ ME AMA','EL SAPO SALTA','LA LUNA SALE','PAPÁ TOMA TÉ','LA MESA ES MÍA','EL GATO DUERME','LA NIÑA LEE','EL PATO NADA','MI PERRO CORRE','EL SOL BRILLA'],['MI MAMÁ ME MIMA','EL PATO NADA','LA LUNA ILUMINA','EL SAPO SALTA AL AGUA','YO LEO CON ALEGRÍA','DANELY MIRA LAS ESTRELLAS','EL DRAGÓN VUELA SOBRE EL CASTILLO','LA NIÑA ABRE UN LIBRO']];
+ const idx=quiz.idx,group=current.questions[idx],newCount=quiz.step+1;
 
-const comprehension=[['El robot entrega una llave dorada. ¿Qué entrega?','UNA LLAVE','UNA FLOR','UN LIBRO'],['El tiburón amistoso nada en un lago mágico. ¿Dónde nada?','EN UN LAGO','EN EL CIELO','EN UN CASTILLO'],['El pato nada en el lago. ¿Quién nada?','EL PATO','EL GATO','LA NIÑA'],['Ana tiene una pelota rosa. ¿De qué color es?','ROSA','AZUL','VERDE'],['El conejo come una zanahoria. ¿Qué come?','ZANAHORIA','MANZANA','PAN'],['Danely lee un cuento. ¿Qué lee?','UN CUENTO','UN MAPA','UNA CARTA'],['El sol sale por la mañana. ¿Cuándo sale?','POR LA MAÑANA','POR LA NOCHE','POR LA TARDE'],['El dragón vive en un castillo. ¿Dónde vive?','EN UN CASTILLO','EN EL MAR','EN UNA ESCUELA']];
+ const portalDone=newCount===group.length;
 
-function shuffle(a){a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
+ if(practice){practiceActivities[idx]=Math.max(practiceActivities[idx],newCount);}
 
-const preview=new URLSearchParams(location.search).get('pruebas')==='1';
+ else if(save.activities[world][idx]===quiz.step){
 
-let state={done:[],level:0,hits:[]};try{const v=JSON.parse(localStorage.getItem('danely-v215')||'null');if(v&&Array.isArray(v.done)&&Array.isArray(v.hits))state=v}catch{}
+  save.activities[world][idx]=newCount;
 
-let level=Math.max(0,Math.min(49,Number(state.level)||0));
+  save.completed[world][idx]=portalDone;
 
-if(!state.bookPets){state.pet=0;state.bookPets=true;}state.practice=state.practice||{};state.recent=state.recent||{};
+  save.coins+=5;stageCoin+=5;
 
-const rewardBtn=document.createElement('button');rewardBtn.id='rewardBtn';rewardBtn.textContent='🐾 Mascotas y premios';document.body.append(rewardBtn);
+ }
 
-const rewardPanel=document.createElement('dialog');rewardPanel.id='rewardPanel';document.body.append(rewardPanel);
+ saveGame();updateUI();
 
-const pets=[['Conejito de las 99 noches',0,0xffa8dc],['Robot de los dulces',5,0x9de8ff],['Guardia Galletón',10,0xc58a51],['Tiburón amistoso',20,0x72bde8],['Fantasma de las cosquillas',30,0xece4ff],['Pequeño dragón arcoíris',40,0xb99aff]];
+ $("feedback").textContent=practice?(portalDone?"¡Portal practicado!":"¡Excelente! ¡Lo lograste!"):(portalDone?"¡Portal completado! +1 estrella y +5 monedas":"¡Excelente! +5 monedas");
 
-function petPart(g,c,x,y,z){const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c}));m.position.set(x,y,z);pet.add(m);return m;}
+ $("feedback").classList.add("good");$("quizNext").textContent=portalDone?"Continuar aventura":"Siguiente actividad";$("quizNext").hidden=false;
 
-function selectPet(i){if(!pets[i]||(!preview&&state.done.length<pets[i][1]))i=0;state.pet=i;while(pet.children.length){const m=pet.children[0];pet.remove(m);m.geometry.dispose();m.material.dispose();}const c=pets[i][2];const S=(r,x,y,z,col=c)=>petPart(new T.SphereGeometry(r,24,16),col,x,y,z);const B=(w,h,d,x,y,z,col=c)=>petPart(new T.BoxGeometry(w,h,d),col,x,y,z);if(i===1){B(.65,.65,.5,0,.55,0);B(.55,.4,.5,0,1.05,0);B(.12,.3,.12,0,1.35,0);S(.1,0,1.55,0,0xffcc55);for(const x of [-.43,.43])B(.18,.5,.2,x,.55,0);}else if(i===2){const cookie=petPart(new T.CylinderGeometry(.48,.48,.22,32),c,0,.65,0);cookie.rotation.x=Math.PI/2;for(const [x,y] of [[-.25,.42],[.24,.8],[0,.98],[.2,.35]])S(.065,x,y,.13,0x593525);}else if(i===3){S(.46,0,.55,0).scale.set(.85,.7,1.5);S(.3,0,.43,.24,0xf4faff).scale.set(1,.55,1);petPart(new T.ConeGeometry(.2,.45,3),c,0,1,0);petPart(new T.ConeGeometry(.27,.45,3),c,0,.55,-.7).rotation.x=-Math.PI/2;}else if(i===4){S(.42,0,.75,0);petPart(new T.CylinderGeometry(.35,.48,.55,24),c,0,.42,0);for(const x of [-.43,.43])S(.18,x,.55,0);}else{S(.4,0,.5,0);for(const x of [-.19,.19]){S(.15,x,.9,0).scale.y=1.7;if(i===5){S(.28,x*2.4,.55,-.1,x<0?0xff9ddd:0x8de8ff).scale.set(1,.8,.25);}}if(i===5)S(.2,0,.45,-.45,0x9ce8b7);}for(const x of [-.16,.16])S(.055,x,i===1?1.08:i===4?.8:.65,i===1?.26:i===2?.15:i===3?.55:.36,0x39264d);save();}
+ tone();speak(portalDone?"¡Portal completado!":"¡Excelente!");if(portalDone)burst();
 
-function showRewards(){keys.clear();releaseStick();rewardPanel.replaceChildren();const h=document.createElement('h2');h.textContent='Tesoro mágico';rewardPanel.append(h);const p=document.createElement('p');p.textContent='⭐ '+new Set(state.hits).size+' estrellas · 🏅 '+state.done.length+' medallas de nivel · 🏝️ '+Array.from({length:10},(_,i)=>Array.from({length:5},(_,j)=>i*5+j).every(n=>state.done.includes(n))).filter(Boolean).length+' islas completas';rewardPanel.append(p);pets.forEach(([name,need],i)=>{const b=document.createElement('button');b.disabled=!preview&&state.done.length<need;b.textContent=(b.disabled?'🔒 '+need+' niveles · ':state.pet===i?'✓ ':'')+name;b.onclick=()=>{selectPet(i);showRewards()};rewardPanel.append(b)});const final=document.createElement('p');final.textContent=state.done.length===50?'¡Parque mágico desbloqueado! ¡Disfruta las atracciones!':'Parque mágico del último cuento: '+state.done.length+'/50 niveles.';rewardPanel.append(final);if(preview||state.done.length===50){const b=document.createElement("button");b.textContent="Entrar al parque mágico";b.onclick=enterPark;rewardPanel.append(b);}const close=document.createElement('button');close.textContent='Volver a la aventura';close.onclick=()=>rewardPanel.close();rewardPanel.append(close);if(!rewardPanel.open)rewardPanel.showModal();}
+}
 
-rewardBtn.onclick=showRewards;
+function answer(i,btn){if(!quiz||quiz.answered)return;let q=quiz.q;if(q.build){
 
-function save(){if(preview)return;try{localStorage.setItem('danely-v215',JSON.stringify(state));localStorage.setItem('danely-v214-practice',String(learned))}catch{document.querySelector('#status').textContent='No se pudo guardar el progreso local'}}
+ let choice=q.options[i],expected=q.build[quiz.assembled.length];if(choice!==expected){$("feedback").textContent="¡Casi! Escucha: "+expected;tone(false);speak(expected);btn.classList.add("wrong");setTimeout(()=>btn.classList.remove("wrong"),500);return;}
 
-function unlocked(n){return preview||n===0||state.done.includes(n-1)||state.done.includes(n)}
+ quiz.assembled.push(choice);btn.classList.add("correct");btn.disabled=true;$("buildSlots").innerHTML=q.build.map((_,j)=>'<span class="build-slot '+(quiz.assembled[j]?"filled":"")+'">'+(quiz.assembled[j]||"?")+'</span>').join("");speak(choice);if(quiz.assembled.length===q.build.length)finishQuestion(btn);else{$("feedback").textContent="¡Muy bien! Ahora la siguiente "+(q.buildLabel==="palabras"?"palabra.":"sílaba.");}return;
 
-function status(){document.querySelector('#status').textContent=(preview?'MODO PRUEBAS · ':'')+'Nivel '+(level+1)+' · Estrellas: '+score+' / 8 · Aciertos: '+learned}
+ }
 
-function loadLevel(n){if(inPark){inPark=false;ride='';park.visible=false;worlds.visible=true;parkUI.style.display='none';activeWorld=-1;}level=n;state.level=n;state.hits=Array.isArray(state.hits)?state.hits:[];score=0;stars.forEach((s,i)=>{s.visible=!state.hits.includes(n+':'+i);if(!s.visible)score++});player.position.set(0,0,0);scene.background.setHex([0xb8a5ef,0xf6b5d4,0xa8dcef,0xb6e4c2,0xffd5a3][Math.floor(n/5)%5]);scene.fog.color.copy(scene.background);buildWorld(Math.floor(n/5));save();status()}
+ if(q.options[i]===q.answer)finishQuestion(btn);else{btn.classList.add("wrong");btn.disabled=true;$("feedback").textContent="¡Casi! "+q.hint;speak("Inténtalo otra vez. "+q.hint);tone(false);}}
 
-const map=document.querySelector('#academyMap');function showMap(){document.querySelector('#mapProgress').textContent=state.done.length+' de 50 niveles completados · '+Object.values(state.practice).filter(x=>x.correct>0).length+' ejercicios distintos acertados';const grid=document.querySelector('#islands');grid.replaceChildren();names.forEach((name,i)=>{const section=document.createElement('section');const h=document.createElement('strong');h.textContent=themes[i]+' · '+name;section.append(h,document.createElement('br'));for(let j=0;j<5;j++){const n=i*5+j,b=document.createElement('button');b.textContent=state.done.includes(n)?'⭐ '+(n+1):unlocked(n)?String(n+1):'🔒 '+(n+1);b.disabled=!unlocked(n);b.onclick=()=>{loadLevel(n);map.close()};section.append(b)}grid.append(section)});keys.clear();releaseStick();map.showModal()}
+function showReward(){const finished=completeCount()===6&&!practice;const next=world<5?levels[world+1].title:null;
 
-document.querySelector('#academyBtn').onclick=()=>{if(inPark)leavePark();showMap()};document.querySelector('#mapClose').onclick=()=>map.close();
+ openModal('<div class="big-reward">'+(finished?"👑":"🏆")+'</div><h2 id="modalTitle">'+(finished?"¡Campeona de la lectura!":"¡Mundo completado!")+'</h2><p>'+ (finished?"Danely, completaste las 100 actividades y conquistaste los seis mundos. ¡Una corona de lectura para ti!":practice?"¡Muy bien! Has practicado los tres retos de nuevo.":"Conseguiste las tres estrellas de "+html(current.title)+" al completar sus "+worldActivityTotal()+" actividades.")+'</p><div class="quiz-mark">★ ★ ★</div>'+(next?'<button class="primary-btn" id="nextWorld">Explorar '+html(next)+'</button>':'<button class="primary-btn" data-map>Ver mapa completo</button>')+'<button class="secondary" data-close>Seguir explorando</button>');burst();speak(finished?"¡Felicidades, campeona de la lectura!":"¡Mundo completado!");}
 
-const voiceBox=document.createElement('details');voiceBox.id='voiceSettings';voiceBox.innerHTML='<summary>🔊 Voz</summary><label>Voz <select id="voiceChoice"><option value="">Automática</option></select></label><br><label>Velocidad <input id="voiceRate" type="range" min="0.55" max="0.95" step="0.05" value="0.7"></label>';document.body.append(voiceBox);const voiceChoice=document.querySelector('#voiceChoice');function refreshVoices(){if(!('speechSynthesis' in window))return;const selected=voiceChoice.value;voiceChoice.replaceChildren(new Option('Automática',''));speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('es')).forEach(v=>voiceChoice.add(new Option(v.name,v.voiceURI)));voiceChoice.value=selected;}if('speechSynthesis' in window){refreshVoices();speechSynthesis.addEventListener('voiceschanged',refreshVoices);}
+function burst(){let c=document.createElement("div");c.className="confetti";for(let i=0;i<28;i++){let s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=["#ffcf66","#b59bff","#f0a4df","#7de7c4"][i%4];s.style.animationDelay=Math.random()*.4+"s";c.appendChild(s);}document.body.appendChild(c);setTimeout(()=>c.remove(),2400);}
 
-function speak(s){if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(s);u.lang='es-MX';u.rate=Number(document.querySelector('#voiceRate').value);const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.voiceURI===voiceChoice.value)||voices.find(v=>v.lang.toLowerCase()==='es-mx')||voices.find(v=>v.lang.startsWith('es'));if(voice)u.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function interact(direct=false){const idx=nextIndex();if(idx===-1){showReward();return;}if(direct){player.x=portals[idx]-67;player.y=floor;player.vy=0;camera=Math.max(0,Math.min(worldWidth-W,player.x-W*.34));openQuiz(idx);return;}if(Math.abs(player.x-portals[idx])<100&&player.y>floor-155){openQuiz(idx);}else{notify("Camina hasta el portal brillante para abrirlo.");}}
 
-function celebrate(big=false){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const layer=document.createElement('div');layer.id='celebrate';layer.setAttribute('aria-hidden','true');document.body.append(layer);for(let i=0;i<(big?55:15);i++){const e=document.createElement('span');e.textContent=['⭐','✨','🎉','💖'][i%4];e.style.left=(Math.random()*100)+'%';e.style.animationDelay=(Math.random()*.45)+'s';layer.append(e);}setTimeout(()=>layer.remove(),2400);}
+$("missionButton").onclick=()=>{if(mapMode){loadWorld(world,save.completed[world].every(Boolean));return;}if(nextIndex()===-1&&world<5){loadWorld(world+1,save.completed[world+1].every(Boolean));return;}interact(true);};
 
-function challenge(s,i){pending=s;keys.clear();releaseStick();const island=Math.floor(level/5),pool=groups[island],recent=state.recent[level]||[];let candidates=pool.filter(x=>!recent.slice(-3).includes(x));if(!candidates.length)candidates=pool;const weighted=candidates.flatMap(x=>Array(1+Math.min(8,Math.max(0,(state.practice[x]?.errors||0)-(state.practice[x]?.correct||0)))).fill(x));let correct=weighted[Math.floor(Math.random()*weighted.length)],prompt='Escucha y encuentra lo que oyes',audio=correct,opts=shuffle([correct,...shuffle(pool.filter(x=>x!==correct)).slice(0,level%5>=3?3:2)]);if(island===9&&i%2===1){const q=comprehension[(i+level)%comprehension.length];[prompt,correct]=q;audio=prompt;opts=shuffle(q.slice(1));}else if(island>=5&&island<=6&&i%3===1){prompt='¿Con qué letra comienza '+correct+'?';audio=prompt;correct=correct[0];opts=shuffle([correct,...shuffle(['M','P','S','L','T','C','D','H','E'].filter(x=>x!==correct)).slice(0,2)]);}const skill=audio;state.recent[level]=[...recent,audio].slice(-5);const record=state.practice[skill]||(state.practice[skill]={errors:0,correct:0});document.querySelector('#question').textContent=prompt;document.querySelector('#feedback').textContent='';const answers=document.querySelector('#answers');answers.replaceChildren();let missed=false;opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(o!==correct){missed=true;record.errors++;save();b.disabled=true;document.querySelector('#feedback').textContent='¡Tú puedes! Escucha otra vez.';speak(audio);return}if(!pending)return;record.correct++;celebrate(score===7);if(!missed)record.errors=Math.max(0,record.errors-1);pending.visible=false;pending=null;score++;learned++;state.hits.push(level+':'+i);if(score===8&&!state.done.includes(level))state.done.push(level);save();status();dialog.close();if(score===8){showMap();document.querySelector('#mapProgress').textContent='🎉 ¡Nivel completado! '+state.done.length+' de 50 niveles. ¡Ganaste 8 estrellas!';speak('¡Felicidades! Nivel completado.')}};answers.append(b)});document.querySelector('#hear').onclick=()=>speak(audio);dialog.showModal();speak(audio)}document.querySelector('#closeMission').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{pending=null;player.position.z=Math.min(8,player.position.z+1.2);keys.clear();releaseStick()});
+$("interactButton").onclick=()=>interact();$("mapButton").onclick=()=>{if(mapMode)loadWorld(world,save.completed[world].every(Boolean));else showMap();};$("characterButton").onclick=showCharacters;$("characterPanel").onclick=showCharacters;$("closeWelcome").onclick=()=>$("welcome").hidden=true;
 
-const fileInput=document.querySelector('#avatarFile');fileInput.multiple=true;const closet=document.createElement('div');closet.id='closet';fileInput.after(closet);let db;function renderCloset(items){closet.replaceChildren();items.forEach(item=>{const b=document.createElement('button');b.className='thumb';const img=document.createElement('img');img.src=item.data;img.alt=item.name;b.append(img);b.onclick=()=>{applyOutfit(item.data);try{localStorage.setItem('danely-outfit-selected',item.name)}catch{}};closet.append(b)})}function applyOutfit(data){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=32;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,32,32);const px=ctx.getImageData(0,0,32,32).data;let r=0,g=0,b=0,n=0;for(let i=0;i<px.length;i+=4){if(px[i+3]>180&&Math.max(px[i],px[i+1],px[i+2])-Math.min(px[i],px[i+1],px[i+2])>45){r+=px[i];g+=px[i+1];b+=px[i+2];n++}}if(n)shirt.material.color.setRGB(r/n/255,g/n/255,b/n/255,T.SRGBColorSpace);};img.src=data}
+$("listenButton").onclick=()=>{if(!save.sound){save.sound=true;saveGame();updateUI();}speak(current.desc+" Mueve el joystick o las flechas y pulsa actuar para abrir el portal.");};
 
-function refreshCloset(restore=false){if(!db)return;const r=db.transaction('outfits').objectStore('outfits').getAll();r.onsuccess=()=>{renderCloset(r.result);if(restore){let selected;try{selected=localStorage.getItem('danely-outfit-selected')}catch{}const item=r.result.find(x=>x.name===selected);if(item)applyOutfit(item.data)}}}
+$("soundButton").onclick=()=>{save.sound=!save.sound;if(!save.sound)window.speechSynthesis?.cancel();else tone();saveGame();updateUI();notify(save.sound?"Sonido activado":"Sonido desactivado");};
 
-try{const req=indexedDB.open('danely-private-closet',1);req.onupgradeneeded=()=>req.result.createObjectStore('outfits',{keyPath:'name'});req.onsuccess=()=>{db=req.result;refreshCloset(true)}}catch{}
+$("helpButton").onclick=()=>openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><div class="quiz-mark">TU AVENTURA</div><h2 id="modalTitle">¿Cómo jugar?</h2><p>Arrastra el joystick a la izquierda o derecha, o usa las flechas del teclado para caminar. Pulsa espacio o SALTAR para subir a las plataformas y recoger monedas.</p><p>Acércate al portal mágico y pulsa E o ACTUAR. Completa todas las actividades de los tres portales para desbloquear un nuevo mundo. Hay 100 en total. Puedes usar Resolver reto para hacerlo sin caminar.</p><p>Las estrellas, monedas y mundos desbloqueados se guardan en este navegador.</p><button class="primary-btn" data-close>¡A jugar!</button>');
 
-fileInput.onchange=async()=>{const items=[];for(const f of Array.from(fileInput.files).slice(0,20)){if(!['image/png','image/gif','image/webp','image/jpeg'].includes(f.type)||f.size>10000000)continue;const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});items.push({name:f.name,data})}if(!items.length)return;applyOutfit(items[0].data);try{localStorage.setItem('danely-outfit-selected',items[0].name)}catch{}if(db){const tx=db.transaction('outfits','readwrite');items.forEach(item=>tx.objectStore('outfits').put(item));tx.oncomplete=()=>refreshCloset();tx.onerror=()=>renderCloset(items)}else renderCloset(items)};document.querySelector('#clearAvatar').onclick=()=>{shirt.material.color.setHex(0xf58bbd);try{localStorage.removeItem('danely-outfit-selected')}catch{}};
+$("settingsButton").onclick=()=>openModal('<button class="modal-close" data-close aria-label="Cerrar">×</button><h2 id="modalTitle">Ajustes</h2><p>Tu progreso se guarda en este navegador.</p><button class="secondary" id="resetConfirm">Reiniciar toda la aventura</button><br><button class="primary-btn" data-close>Volver al juego</button>');
 
-// Decorative floating gardens beyond the playable factory.
+document.addEventListener("click",e=>{
 
-for(let i=0;i<7;i++){const a=i*2.399;const x=Math.cos(a)*19,z=Math.sin(a)*19;const base=mesh(new T.CylinderGeometry(2.6,1.1,1.8,12),0x9674c9,x,-1.2,z);mesh(new T.CylinderGeometry(2.65,2.6,.22,24),0x9ce0c8,x,-.2,z);for(let j=0;j<3;j++){const xx=x+(j-1)*1.2;mesh(new T.CylinderGeometry(.12,.2,1.5,10),0xb47a96,xx,.65,z);const crown=ball(.8,[0xf9a6d5,0xc9a9ff,0x8de8d2][j],xx,1.65,z);crown.scale.y=1.35;} }
+ let b=e.target.closest("button");if(!b)return;
 
-const rimLight=new T.DirectionalLight(0xffbde9,1.3);rimLight.position.set(-8,6,-9);scene.add(rimLight);
+ if(b.hasAttribute("data-world"))chooseWorld(Number(b.dataset.world));
 
-const keys=new Set();const norm=k=>({ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[k]||k.toLowerCase());addEventListener('keydown',e=>{let k=norm(e.key);if(['w','a','s','d',' '].includes(k)){e.preventDefault();keys.add(k)}});addEventListener('keyup',e=>keys.delete(norm(e.key)));addEventListener('blur',()=>keys.clear());const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let joyX=0,joyY=0,activePointer=null;function moveStick(e){const r=stick.getBoundingClientRect(),limit=(r.width-knob.offsetWidth)/2;let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const d=Math.hypot(x,y);if(d>limit){x*=limit/d;y*=limit/d;}joyX=x/limit;joyY=y/limit;knob.style.transform=`translate(${x}px,${y}px)`;}function releaseStick(){activePointer=null;joyX=joyY=0;knob.style.transform='';}stick.onpointerdown=e=>{if(activePointer!==null)return;activePointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e);};stick.onpointermove=e=>{if(e.pointerId===activePointer)moveStick(e);};stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===activePointer)releaseStick();};addEventListener('blur',releaseStick);let vy=0,score=0,last=0;function jump(){if(player.position.y<=.001)vy=6;}document.querySelector('#jump').onpointerdown=e=>{e.preventDefault();jump();};
+ if(b.hasAttribute("data-char")){save.character=b.dataset.char;saveGame();updateUI();closeModal();notify("¡Ahora juegas con "+(characters.find(c=>c.id===save.character)?.name||"Danely")+"!");}
 
-const park=new T.Group();scene.add(park);park.visible=false;
+ if(b.hasAttribute("data-close"))closeModal();
 
-const pb=(w,h,d,c,x,y,z)=>shape(park,new T.BoxGeometry(w,h,d),c,x,y,z);
+ if(b.hasAttribute("data-map"))showMap();
 
-const ps=(r,c,x,y,z)=>orb(park,c,x,y,z,r,r,r);
+ if(b.hasAttribute("data-answer"))answer(Number(b.dataset.answer),b);
 
-const wheel=new T.Group();park.add(wheel);wheel.position.set(-6,4,-5);
+ if(b.id==="quizListen"&&quiz){if(!save.sound){save.sound=true;saveGame();updateUI();}speak((quiz.q.story?quiz.q.story+" ":"")+quiz.q.prompt);}
 
-shape(wheel,new T.TorusGeometry(3,.12,12,64),0xffd568,0,0,0);
+ if(b.id==="quizNext"&&quiz?.answered){
 
-const cabins=[];for(let i=0;i<8;i++){let a=i*Math.PI/4;const spoke=shape(wheel,new T.BoxGeometry(.09,3,.09),0xffffff,Math.sin(a)*1.5,Math.cos(a)*1.5,0);spoke.rotation.z=-a;const cabin=new T.Group();wheel.add(cabin);cabin.position.set(Math.sin(a)*3,Math.cos(a)*3,0);shape(cabin,new T.BoxGeometry(.8,.55,.65),palette[i%4],0,0,0);cabins.push(cabin);}
+  const idx=quiz.idx;
 
-pb(.35,4,.5,0xcda0ed,-7.2,2,-5);pb(.35,4,.5,0xcda0ed,-4.8,2,-5);
+  if(!progressArr()[idx])openQuiz(idx);
 
-const track=new T.CatmullRomCurve3([[1,1,-2],[4,4,-5],[8,6,-5],[9,2,0],[5,1,3],[1,3,2]].map(v=>new T.Vector3(...v)),true);
+  else if(nextIndex()===-1)showReward();
 
-shape(park,new T.TubeGeometry(track,120,.12,10,true),0xff79ba,0,0,0);const car=pb(.85,.55,1.2,0xffd568,0,0,0);
+  else closeModal();
 
-for(let i=0;i<12;i++){const v=track.getPoint(i/12);pb(.12,v.y,.12,0xd3b3ff,v.x,v.y/2,v.z);}
+ }
 
-for(const x of [-2,2]){pb(1.4,3,1.4,0xf5a8db,x,1.5,-7);shape(park,new T.ConeGeometry(1,1.7,12),0x9262d9,x,3.7,-7);}pb(3,2,1.4,0xf6c5ec,0,1,-7);
+ if(b.id==="nextWorld"){const i=Math.min(5,world+1);loadWorld(i,save.completed[i].every(Boolean));}
 
-shape(park,new T.CylinderGeometry(2,2,.12,48),0x68d7ed,-6,.12,5);const shark=orb(park,0x74b9e8,-6,.5,5,.4,.35,.8);shape(park,new T.ConeGeometry(.2,.5,3),0x74b9e8,-6,.95,5);
+ if(b.id==="resetConfirm"){openModal('<h2 id="modalTitle">¿Empezar de nuevo?</h2><p>Se borrarán las estrellas, monedas y mundos desbloqueados guardados en este dispositivo.</p><button class="primary-btn" id="resetNow">Sí, reiniciar</button><button class="secondary" data-close>Cancelar</button>');}
 
-for(let i=0;i<4;i++){pb(1,1.4,1,palette[i],3+i*1.7,.7,6);ps(.65,0xffc5df,3+i*1.7,1.7,6);}
+ if(b.id==="resetNow"){save=freshSave();loadWorld(0);showMap();notify("¡Una aventura nueva!");}
 
-let inPark=false,ride='',rideStart=0;const parkUI=document.createElement('div');parkUI.style.cssText='position:fixed;top:35%;right:12px;z-index:8;display:none;max-width:180px';document.body.append(parkUI);
+});
 
-function parkButton(label,fn){const b=document.createElement('button');b.textContent=label;b.style.cssText='position:static;display:block;margin:6px;width:100%';b.onclick=fn;parkUI.append(b);}
+const keyMap={ArrowLeft:"left",a:"left",A:"left",ArrowRight:"right",d:"right",D:"right",ArrowUp:"jump",w:"jump",W:"jump"," ":"jump"};
 
-function enterPark(){if(!preview&&state.done.length!==50)return;rewardPanel.close();inPark=true;park.visible=true;worlds.visible=false;[...factoryObjects,...factoryExtra,...stars].forEach(o=>o.visible=false);player.position.set(0,0,3);parkUI.style.display='block';celebrate(true);launchFireworks();document.querySelector('h1').textContent='El gran sueño · V22.6';}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modalOpen){closeModal();return;}if(modalOpen||mapMode||e.target?.tagName==="INPUT")return;
 
-function leavePark(){inPark=false;ride='';park.visible=false;worlds.visible=true;parkUI.style.display='none';activeWorld=-1;loadLevel(level);}
+ if(keyMap[e.key]){e.preventDefault();keys[keyMap[e.key]]=true;$("welcome").hidden=true;}else if(e.key.toLowerCase()==="e"&&!e.repeat){e.preventDefault();interact();}});
 
-parkButton('🎡 Subir a la rueda',()=>{ride='wheel';rideStart=performance.now()});parkButton('🎢 Subir a la montaña',()=>{ride='car';rideStart=performance.now()});parkButton('Bajar',()=>{ride='';player.position.set(0,0,3)});parkButton('🎓 Diploma',()=>{const w=window.open('','_blank');if(w){w.document.write('<title>Diploma de lectura</title><style>body{font-family:Georgia,serif;text-align:center;border:8px double #9360bd;padding:50px;margin:24px;color:#502a80}h1{font-size:38px}h2{font-size:30px}p{font-size:20px}@page{size:landscape;margin:12mm}</style><h1 style="text-align:center;color:purple">Diploma de lectura</h1><h2 style="text-align:center">¡Felicidades, Danely!</h2><p style="text-align:center">Completaste los 50 niveles de la academia mágica.</p><p style="text-align:center">Por tu esfuerzo, imaginación y dedicación al aprender a leer. Que cada palabra sea el comienzo de una nueva aventura.</p><h3 style="text-align:center">El multiverso de Danely y Chuy Mine</h3>');if(preview){w.document.body.insertAdjacentHTML('afterbegin','<h2 style="color:red;text-align:center">VISTA PREVIA — SIN VALIDEZ</h2>');}w.document.close();w.print();}});parkButton('Volver a las islas',leavePark);
+document.addEventListener("keyup",e=>{if(keyMap[e.key])keys[keyMap[e.key]]=false;});
 
-const fireCount=180, firePos=new Float32Array(fireCount*3), fireColors=new Float32Array(fireCount*3);
+document.querySelectorAll("[data-key]").forEach(b=>{const key=b.dataset.key;const start=e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);keys[key]=true;b.classList.add("active");$("welcome").hidden=true;};const stop=e=>{keys[key]=false;b.classList.remove("active");};b.addEventListener("pointerdown",start);["pointerup","pointercancel","lostpointercapture"].forEach(n=>b.addEventListener(n,stop));});
 
-const fireGeo=new T.BufferGeometry();fireGeo.setAttribute('position',new T.BufferAttribute(firePos,3));fireGeo.setAttribute('color',new T.BufferAttribute(fireColors,3));
 
-const firework=new T.Points(fireGeo,new T.PointsMaterial({size:.15,vertexColors:true,transparent:true,opacity:.9,depthWrite:false}));park.add(firework);firework.frustumCulled=false;firework.visible=false;
+const joystick=$("joystick"), joystickKnob=$("joystickKnob");
 
-let fireStart=-Infinity;const fireDirs=Array.from({length:fireCount},()=>new T.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(1.5+Math.random()*2));
+function resetJoystick(){
 
-function launchFireworks(){if(!inPark||matchMedia('(prefers-reduced-motion: reduce)').matches)return;fireStart=performance.now();firework.visible=true;}
+ joystickX=0;activeStick=null;
 
-function updateFireworks(t){const elapsed=(t-fireStart)/1000;if(elapsed>8||!inPark){firework.visible=false;return;}for(let i=0;i<fireCount;i++){const group=Math.floor(i/60),age=(elapsed+group*.7)%2.4,d=fireDirs[i],j=i*3;firePos[j]=(group-1)*4+d.x*age;firePos[j+1]=7+group%2+d.y*age-.45*age*age;firePos[j+2]=-6+d.z*age;const c=new T.Color([0xff83cf,0xffdf70,0x80eaff][group]);const fade=Math.max(.08,1-age/2.4);fireColors[j]=c.r*fade;fireColors[j+1]=c.g*fade;fireColors[j+2]=c.b*fade;}fireGeo.attributes.position.needsUpdate=true;fireGeo.attributes.color.needsUpdate=true;}
+ if(joystickKnob)joystickKnob.style.transform="translate(0px,0px)";
 
-parkButton('🎆 Celebrar otra vez',()=>{celebrate(true);launchFireworks()});
+}
 
-function animatePark(t){if(!inPark)return;updateFireworks(t);wheel.rotation.z=t*.00035;cabins.forEach(c=>c.rotation.z=-wheel.rotation.z);const v=track.getPoint((t*.00012)%1);car.position.copy(v);car.lookAt(track.getPoint((t*.00012+.005)%1));shark.position.x=-6+Math.sin(t*.001)*1.2;if(ride){const pos=ride==='wheel'?cabins[0].getWorldPosition(new T.Vector3()):car.position;player.position.copy(pos);player.position.y+=.4;if(t-rideStart>20000){ride='';player.position.set(0,0,3);}}}
+function moveJoystick(e){
 
-if(preview){const banner=document.createElement('div');banner.style.cssText='position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:20;background:#47206f;color:white;padding:8px;border-radius:12px;text-align:center';banner.textContent='PRUEBAS · No guarda avances ';const exit=document.createElement('a');exit.textContent='Salir';exit.href=location.pathname;exit.style.color='white';banner.append(exit);document.body.append(banner);fileInput.disabled=true;closet.style.pointerEvents='none';document.querySelector('#clearAvatar').disabled=true;}
+ if(e.pointerId!==activeStick||modalOpen||mapMode)return;
 
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});selectPet(Number(state.pet)||0);loadLevel(level);renderer.setAnimationLoop(t=>{const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(dialog.open||map.open||rewardPanel.open){renderer.render(scene,camera);return;}let dx=Number(keys.has('d'))-Number(keys.has('a')),dz=Number(keys.has('s'))-Number(keys.has('w'));dx+=joyX;dz+=joyY;const inputLength=Math.hypot(dx,dz);if(inputLength>.08){const forward=new T.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new T.Vector3().crossVectors(forward,new T.Vector3(0,1,0));const direction=right.multiplyScalar(dx).addScaledVector(forward,-dz);dx=direction.x;dz=direction.z;const len=Math.max(1,Math.hypot(dx,dz));let nx=T.MathUtils.clamp(player.position.x+dx/len*4*dt,-10,10),nz=T.MathUtils.clamp(player.position.z+dz/len*4*dt,-8,8);if(![-6,0,6].some(x=>Math.abs(nx-x)<1.8&&Math.abs(nz+4)<1.4)){player.position.x=nx;player.position.z=nz;}player.rotation.y+=Math.atan2(Math.sin(Math.atan2(dx,dz)-player.rotation.y),Math.cos(Math.atan2(dx,dz)-player.rotation.y))*Math.min(1,dt*14);body.position.y=Math.abs(Math.sin(t*.012))*.06;legs.forEach((l,i)=>l.rotation.x=Math.sin(t*.012+i*Math.PI)*.55);arms.forEach((l,i)=>l.rotation.x=-Math.sin(t*.012+i*Math.PI)*.45);}else{body.position.y=Math.sin(t*.003)*.025;[...legs,...arms].forEach(l=>l.rotation.x=0)}if(keys.has(' '))jump();vy-=15*dt;player.position.y=Math.max(0,player.position.y+vy*dt);if(!player.position.y)vy=0;else{legs.forEach(l=>l.rotation.x=-.35);arms.forEach(l=>l.rotation.x=-.85);}pet.position.lerp(new T.Vector3(player.position.x+1.2,Math.sin(t*.005)*.12+.12,player.position.z+.8),Math.min(1,dt*4));pet.rotation.y=player.rotation.y;rollers.forEach(r=>r.rotation.z+=dt);stars.forEach((s,i)=>{if(!s.visible)return;s.rotation.y=t*.001+i;s.position.y=1.2+Math.sin(t*.002+i)*.2;if(Math.hypot(s.position.x-player.position.x,s.position.z-player.position.z)<.8){if(!dialog.open)challenge(s,i);}});animatePark(t);const target=new T.Vector3(player.position.x,player.position.y+1.5,player.position.z);const shift=target.sub(controls.target).multiplyScalar(Math.min(1,dt*5));controls.target.add(shift);camera.position.add(shift);movingCandy.forEach(o=>o.c.position.copy(o.path.getPoint((t*.00016+o.phase)%1)));beltCandy.forEach(o=>{o.c.position.z=-2.3+((t*.0003+o.phase)%1)*1.8;o.c.rotation.x=t*.003;});sparkles.forEach(o=>{o.c.position.y=o.y+Math.sin(t*.001+o.a)*.35;});portal.material.emissiveIntensity=.7+Math.sin(t*.002)*.25;controls.update();renderer.render(scene,camera)});}catch(e){document.querySelector('#status').textContent='No se pudo iniciar el motor 3D: '+e.message;}
+ const r=joystick.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2), radius=r.width*.30;
 
-</script></body></html>
+ const dist=Math.hypot(dx,dy),scale=dist>radius?radius/dist:1;
+
+ const x=dx*scale,y=dy*scale;
+
+ joystickKnob.style.transform="translate("+x+"px,"+y+"px)";
+
+ let ratio=x/radius;
+
+ joystickX=Math.abs(ratio)<.13?0:Math.max(-1,Math.min(1,ratio));
+
+}
+
+joystick.addEventListener("pointerdown",e=>{
+
+ if(activeStick!==null||modalOpen||mapMode)return;
+
+ e.preventDefault();activeStick=e.pointerId;joystick.setPointerCapture?.(e.pointerId);
+
+ $("welcome").hidden=true;moveJoystick(e);
+
+});
+
+joystick.addEventListener("pointermove",moveJoystick);
+
+["pointerup","pointercancel","lostpointercapture"].forEach(name=>joystick.addEventListener(name,e=>{if(activeStick===e.pointerId)resetJoystick();}));
+
+
+window.addEventListener("blur",()=>{resetJoystick();keys.left=keys.right=keys.jump=false;});
+
+canvas.addEventListener("pointerup",e=>{let rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width+camera,y=(e.clientY-rect.top)*H/rect.height;const i=nextIndex();if(i>=0&&Math.abs(x-portals[i])<65&&y>floor-200&&y<floor){if(Math.abs(player.x-portals[i])<110)openQuiz(i);else notify("Acércate al portal para abrirlo.");}});
+
+const background=new Image();background.src=asset("forest.webp");
+
+const platformArt=new Image();platformArt.src=asset("platform.webp");
+
+const portalArt=new Image();portalArt.src=asset("portal.webp");
+
+function rounded(x,y,w,h,r,color,stroke=null,lw=2){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}}
+
+function ellipse(x,y,rx,ry,color,stroke=null,lw=2){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}}
+
+function line(x1,y1,x2,y2,color,width=2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.stroke();}
+
+function star(x,y,r,color,stroke=null){ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,d=i%2?r*.45:r;let px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
+
+function label(text,x,y,font,color="#fff",stroke=null){ctx.font=font;ctx.textAlign="center";ctx.textBaseline="middle";if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=5;ctx.lineJoin="round";ctx.strokeText(text,x,y);}ctx.fillStyle=color;ctx.fillText(text,x,y);}
+
+function groundPlatform(x,y,w,h=35){ctx.save();ctx.translate(x,y);
+
+ if(platformArt.complete&&platformArt.naturalWidth){
+
+  const hue=[0,325,65,185,355,30][world];
+
+  if(w>400){const grd=ctx.createLinearGradient(0,0,0,h+25);grd.addColorStop(0,"#755599");grd.addColorStop(.7,"#3b315d");grd.addColorStop(1,"#2b204f");ctx.fillStyle=grd;ctx.fillRect(0,16,w,h+20);ctx.filter="hue-rotate("+hue+"deg)";for(let i=0;i<w;i+=244)ctx.drawImage(platformArt,i,-6,260,53);ctx.filter="none";}
+
+  else{ctx.filter="hue-rotate("+hue+"deg)";ctx.drawImage(platformArt,0,-5,w,Math.max(29,w*.265));ctx.filter="none";}
+
+  ctx.restore();return;
+
+ }
+
+ const grd=ctx.createLinearGradient(0,0,0,h);grd.addColorStop(0,current.soil);grd.addColorStop(1,"#352f62");rounded(0,9,w,h,12,grd,"#47365c",2);
+
+ for(let j=0;j<Math.floor(w/45);j++){let a=j*43+10;rounded(a,23,24,Math.min(h-14,9),5,"#ffffff15");}
+
+ ctx.beginPath();ctx.moveTo(2,13);ctx.quadraticCurveTo(0,0,14,0);ctx.lineTo(w-15,0);ctx.quadraticCurveTo(w,0,w,13);for(let i=w;i>=0;i-=22)ctx.quadraticCurveTo(i-11,22,i-22,13);ctx.closePath();ctx.fillStyle=current.grass;ctx.fill();ctx.strokeStyle="#4a7492";ctx.lineWidth=2;ctx.stroke();line(10,4,w-10,4,"#ffffff5c",3);ctx.restore();}
+
+function flower(x,y,s,c){ctx.save();ctx.translate(x,y);ctx.scale(s,s);line(0,0,0,-19,"#487f70",3);ellipse(-5,-8,7,3,"#62b77e");ellipse(5,-12,6,3,"#62b77e");for(let a=0;a<Math.PI*2;a+=Math.PI*2/5)ellipse(Math.cos(a)*6,-23+Math.sin(a)*6,4.4,4.4,c);ellipse(0,-23,3.5,3.5,"#ffe691");ctx.restore();}
+
+function mushroom(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);rounded(-4,-18,8,19,3,"#ffedc7","#a58983",1);ctx.beginPath();ctx.arc(0,-17,14,Math.PI,0);ctx.quadraticCurveTo(1,-10,-14,-17);ctx.fillStyle=current.flower;ctx.fill();ctx.strokeStyle="#935b9a";ctx.lineWidth=1.5;ctx.stroke();ellipse(-5,-25,3,2,"#fff7d8");ellipse(6,-20,2,2,"#fff7d8");ctx.restore();}
+
+function candy(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);line(0,0,0,-56,"#fff0d6",7);line(0,0,0,-56,"#bd87c4",2);ellipse(0,-61,23,23,"#f689c6","#a350a3",3);ctx.strokeStyle="#ffe4f3";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,-61);for(let a=0;a<Math.PI*5;a+=.12){let r=a*1.25;ctx.lineTo(Math.cos(a)*r,-61+Math.sin(a)*r);}ctx.stroke();ctx.restore();}
+
+function crystal(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);for(let j=-1;j<=1;j++){ctx.save();ctx.translate(j*12,0);ctx.rotate(j*.3);ctx.beginPath();ctx.moveTo(-11,0);ctx.lineTo(-13,-31);ctx.lineTo(0,-48);ctx.lineTo(13,-31);ctx.lineTo(11,0);ctx.closePath();ctx.fillStyle="#61dce4";ctx.fill();ctx.strokeStyle="#2b86ad";ctx.lineWidth=2;ctx.stroke();line(0,-46,0,0,"#d8ffff",2);ctx.restore();}ctx.restore();}
+
+function portal(x,index){let done=progressArr()[index],active=nextIndex()===index,t=elapsed/1000,y=floor-10;
+
+ ellipse(x,y+2,59,12,"#43345355");ctx.save();ctx.translate(x,y);const glow=ctx.createRadialGradient(0,-73,4,0,-73,95);glow.addColorStop(0,active?"#ffedfba0":"#281f5e25");glow.addColorStop(.5,active?"#d4a4ff70":"#8f83ac14");glow.addColorStop(1,"#fff0");ctx.fillStyle=glow;ctx.fillRect(-100,-175,200,185);
+
+ if(portalArt.complete&&portalArt.naturalWidth){
+
+  let h=154,w=h*portalArt.naturalWidth/portalArt.naturalHeight;
+
+  ctx.save();ctx.filter=done?"hue-rotate(74deg)":active?"none":"grayscale(.68) brightness(.75)";ctx.globalAlpha=active||done?1:.78;ctx.drawImage(portalArt,-w/2,-h,w,h);ctx.restore();
+
+  rounded(-43,-165,86,24,10,active?"#f9d987":done?"#9cdfac":"#595174",active?"#ab7842":"#473b62");label(done?"¡LISTO!":"RETO "+(index+1),0,-153,"900 12px Trebuchet MS",active?"#634134":done?"#254e3b":"#eee6ff");
+
+  if(done)star(0,-71,22,"#fff0a4","#9d7939");else if(!active)label("🔒",0,-69,"26px system-ui");
+
+  if(active){for(let i=0;i<6;i++){let a=t*.65+i*1.047;let sx=Math.cos(a)*58,sy=-70+Math.sin(a)*64;star(sx,sy,3+Math.sin(t*2+i)*2,"#fff4be");}}
+
+  ctx.restore();return;
+
+ }
+
+ rounded(-52,-128,104,128,[51,51,9,9],done?"#659675":active?"#b080f0":"#796b9a","#524266",4);
+
+ const arc=ctx.createLinearGradient(-40,-115,40,-15);arc.addColorStop(0,done?"#2b6f5c":active?"#5d3dc2":"#484269");arc.addColorStop(1,done?"#8ee5a7":active?"#e586f3":"#746a91");
+
+ rounded(-40,-115,80,114,[40,40,6,6],arc,done?"#c9ffe0":"#e8c1ff",3);
+
+ if(active){ctx.save();ctx.beginPath();ctx.roundRect(-39,-114,78,112,[39,39,6,6]);ctx.clip();for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(0,-56,14+i*9,24+i*10,t*.4+i*.8,0,Math.PI*2);ctx.strokeStyle="rgba(255,224,255,"+(.55-i*.075)+")";ctx.lineWidth=2;ctx.stroke();}ctx.restore();}
+
+ rounded(-58,-8,116,13,5,done?"#a1d0a3":"#cbb2e3","#5c426f");rounded(-40,-142,80,22,10,active?"#f9d987":"#595174",active?"#ab7842":"#473b62");
+
+ label(done?"¡LISTO!":active?"RETO "+(index+1):"RETO "+(index+1),0,-131,"900 12px Trebuchet MS",active?"#634134":"#eee6ff");
+
+ if(done)star(0,-61,22,"#fff0a4","#9d7939");else if(!active)label("🔒",0,-59,"25px system-ui");
+
+ if(active){star(0,-163+5*Math.sin(t*3),15,"#ffdd86","#d8a353");for(let i=0;i<6;i++){let a=t*.6+i*1.05;let sx=Math.cos(a)*60,sy=-63+Math.sin(a)*70;star(sx,sy,3+Math.sin(t*2+i)*2,"#fff4be");}}
+
+ ctx.restore();}
+
+function coin(x,y,i){if(save.collected[world+"-"+i])return;let bob=Math.sin(elapsed/230+i)*4;ctx.save();ctx.translate(x,y+bob);let sx=.7+.3*Math.abs(Math.sin(elapsed/420+i));ctx.scale(sx,1);ellipse(0,2,13,14,"#b46b25","#945126",2);ellipse(0,-1,12,13,"#ffe079","#e5a53b",2);ellipse(0,-1,8.5,9.5,"#ffd064","#c58b29",1);star(0,-1,6,"#fff5bc","#d89c35");ctx.restore();}
+
+function spriteCharacter(id,x,y,face,scale,run=false,jump=false,offset=0){
+
+ let pose=id==="dino"?"dino.webp":id+"-"+(jump?"jump":run&&Math.floor(elapsed/120)%2?"run":"idle")+".webp",im=sprites[pose]||sprites[id+"-idle.webp"];
+
+ if(!im||!im.complete||!im.naturalWidth)return;
+
+ let h=137*scale,w=h*im.naturalWidth/im.naturalHeight,bob=run&&!jump?Math.abs(Math.sin(elapsed/95))*4:Math.sin(elapsed/380+offset)*1.6;
+
+ ellipse(x,y+1,w*.28,5*scale,"#24193444");
+
+ ctx.save();ctx.translate(x,y-bob);ctx.scale(face,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
+
+}
+
+function girl(){let id=characters.some(c=>c.id===save.character)?save.character:"dane";spriteCharacter(id,player.x,player.y,player.face,1,Math.abs(player.vx)>10,!player.grounded);}
+
+function pet(){let id=save.character==="chuy"?"dane":"chuy",x=player.x-player.face*88,y=player.y+1;spriteCharacter(id,x,y,player.face,.78,Math.abs(player.vx)>10,!player.grounded,2);}
+
+function draw(){
+
+ ctx.clearRect(0,0,W,H);
+
+ let art=worldBackgrounds[world];if(!art.complete||!art.naturalWidth)art=background;if(art.complete&&art.naturalWidth){let ratio=Math.max(W/art.width,H/art.height);let bw=art.width*ratio,bh=art.height*ratio;let shift=(bw-W)?(bw-W)*(camera/(worldWidth-W))*.85:0;ctx.drawImage(art,-shift,(H-bh)/2,bw,bh);}
+
+ else{let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,current.top);g.addColorStop(1,current.bottom);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=15)ctx.lineTo(x,340+k*40+Math.sin((x+camera*(.15+k*.1))/(130-k*20))*55);ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=k%2?current.hill:current.far;ctx.fill();}}
+
+ // dreamy little floating lights and petals
+
+ for(let i=0;i<30;i++){let x=((i*173+((elapsed*.006+i*7)%100)-camera*.22)%1200+1200)%1200-30,y=82+(i*73)%380+Math.sin(elapsed*.001+i)*9;ellipse(x,y,1.5+(i%3)*.4,1.5+(i%3)*.4,i%2?"#fff6c5bb":"#fce3ffbb");}
+
+ ctx.save();ctx.translate(-camera,0);
+
+ // low bushes behind foreground
+
+ if(!platformArt.complete||!platformArt.naturalWidth){for(let i=0;i<22;i++){let x=i*82;ellipse(x,floor-8,42,16,current.hill);ellipse(x+14,floor-10,29,24,current.grass);}}
+
+ groundPlatform(-20,floor,worldWidth+40,126);
+
+ for(let i=0;i<48;i++){let x=i*34+10;let near=portals.some(p=>Math.abs(x-p)<63);if(!near){if(i%7===0&&world===1)candy(x,floor,.72);else if(i%7===0&&world===2)crystal(x,floor,.7);else if(i%8===0&&!platformArt.naturalWidth)mushroom(x,floor,.8);else if(i%5===0&&!platformArt.naturalWidth)flower(x,floor,.7,current.flower);}}
+
+ // raised islands
+
+ platformList.forEach(p=>{groundPlatform(p.x,p.y,p.w,40);if(!platformArt.naturalWidth){flower(p.x+13,p.y,.6,current.flower);mushroom(p.x+p.w-15,p.y,.6);}});
+
+ coinSpots.forEach((c,i)=>coin(c.x,c.y,i));
+
+ portals.forEach((x,i)=>portal(x,i));
+
+ // directional sign near start
+
+ rounded(60,floor-37,7,37,2,"#8a5d67","#514258");rounded(34,floor-70,64,34,7,"#f9d5a0","#8c6178",2);label("PORTAL",66,floor-53,"900 10px Trebuchet MS","#67485d");star(66,floor-76,8,"#ffdb83","#a87046");
+
+ pet();girl();ctx.restore();
+
+}
+
+function tick(now){if(!last)last=now;let dt=Math.min(.035,(now-last)/1000);last=now;elapsed=now;
+
+ if(!modalOpen&&!mapMode){const prevY=player.y;player.vx=Math.max(-1,Math.min(1,(keys.right?1:0)-(keys.left?1:0)+joystickX))*270;if(player.vx)player.face=Math.sign(player.vx);player.x=Math.max(34,Math.min(worldWidth-35,player.x+player.vx*dt));if(keys.jump&&player.grounded){player.vy=-580;player.grounded=false;keys.jump=false;}player.vy+=1300*dt;player.y+=player.vy*dt;player.grounded=false;
+
+ if(player.vy>=0){let land=floor;for(const p of platformList){if(player.x>p.x+8&&player.x<p.x+p.w-8&&prevY<=p.y+3&&player.y>=p.y)land=Math.min(land,p.y);}if(player.y>=land&&prevY<=land+4){player.y=land;player.vy=0;player.grounded=true;}if(player.y>floor){player.y=floor;player.vy=0;player.grounded=true;}}
+
+ camera+=(Math.max(0,Math.min(worldWidth-W,player.x-W*.34))-camera)*Math.min(1,dt*8);
+
+ coinSpots.forEach((c,i)=>{let id=world+"-"+i;if(!save.collected[id]&&Math.abs(player.x-c.x)<32&&Math.abs(player.y-50-c.y)<54){save.collected[id]=true;save.coins++;stageCoin++;tone();saveGame();updateUI();}});
+
+ let i=nextIndex();const near=i>=0&&Math.abs(player.x-portals[i])<100&&player.y>floor-155;$("interactCallout").hidden=!near;if(near)$("interactCallout").innerHTML="Pulsa <kbd>E</kbd> o ACTUAR para abrir";
+
+ }
+
+ if(!mapMode)draw();requestAnimationFrame(tick);}
+
+function resizeGame(){const rect=canvas.getBoundingClientRect();if(rect.width>0&&rect.height>0){let target=Math.max(520,Math.min(1380,Math.round(rect.width/rect.height*H)));if(W!==target){W=canvas.width=target;camera=Math.max(0,Math.min(worldWidth-W,camera));}}}
+
+window.addEventListener("resize",resizeGame);resizeGame();updateUI();requestAnimationFrame(tick);
+
+
+</script>
+
+</body></html>
+
