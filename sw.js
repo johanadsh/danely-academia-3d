@@ -1,14 +1,34 @@
-const VERSION="danely-multiverso-v27.0";
-const FILES=["index.html","manifest.webmanifest","pwa.js","icons/favicon.ico","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable.png","assets/jump-avatar-01.webp","assets/jump-avatar-02.webp","assets/jump-avatar-03.webp","assets/jump-avatar-04.webp","assets/jump-avatar-05.webp","assets/jump-avatar-06.webp","assets/jump-avatar-07.webp","assets/jump-avatar-08.webp","assets/jump-avatar-09.webp","assets/jump-avatar-10.webp","assets/jump-avatar-11.webp","assets/jump-avatar-12.webp","assets/jump-avatar-13.webp","assets/jump-avatar-14.webp","assets/jump-avatar-15.webp","assets/jump-avatar-16.webp","assets/jump-avatar-17.webp","assets/jump-avatar-18.webp","assets/jump-avatar-19.webp","assets/jump-avatar-20.webp","assets/jump-avatar-21.webp","assets/jump-avatar-22.webp","assets/jump-avatar-23.webp","assets/jump-avatar-24.webp","assets/turn-avatar-01.webp","assets/turn-avatar-02.webp","assets/turn-avatar-03.webp","assets/turn-avatar-04.webp","assets/turn-avatar-05.webp","assets/turn-avatar-06.webp","assets/turn-avatar-07.webp","assets/turn-avatar-08.webp","assets/turn-avatar-09.webp","assets/turn-avatar-10.webp","assets/turn-avatar-11.webp","assets/turn-avatar-12.webp","assets/turn-avatar-13.webp","assets/turn-avatar-14.webp","assets/turn-avatar-15.webp","assets/turn-avatar-16.webp","assets/turn-avatar-17.webp","assets/turn-avatar-18.webp","assets/turn-avatar-19.webp","assets/turn-avatar-20.webp","assets/turn-avatar-21.webp","assets/turn-avatar-22.webp","assets/turn-avatar-23.webp","assets/turn-avatar-24.webp","assets/turn-pet-butterfly.webp","assets/turn-pet-dragon.webp","assets/turn-pet-fox.webp","assets/turn-pet-galleta.webp","assets/turn-pet-ghost.webp","assets/turn-pet-mago.webp","assets/turn-pet-octopus.webp","assets/turn-pet-princesa-gamer.webp","assets/turn-pet-rainbowdragon.webp","assets/turn-pet-robot.webp","assets/turn-pet-shark.webp","assets/turn-pet-snow.webp","assets/turn-pet-teddy.webp","assets/turn-pet-turtle.webp","assets/turn-pet-zombi-nina.webp","assets/turn-pet-zombi.webp"];
-const scope=new URL(self.registration.scope);
-const url=f=>new URL(f,scope).href;
-self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(VERSION);await c.addAll(FILES.map(url));await self.skipWaiting();})()));
-self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith("danely-multiverso-")&&key!==VERSION)await caches.delete(key);await self.clients.claim();})()));
-self.addEventListener("fetch",e=>{
+const VERSION='danely-multiverso-v27.1';
+const FILES=["arte-01.js","arte-02.js","arte-03.js","arte-04.js","favicon.ico","icon-192.png","icon-512.png","icon-maskable.png","index.html","inicio.html","local-rpc.js","manifest.webmanifest","offline-db.js","pwa.js","transfer-receiver.js"];
+const scope=new URL(self.registration.scope), url=f=>new URL(f,scope).href;
+let repairing=null;
+async function fill(){
+ const c=await caches.open(VERSION);
+ const missing=[];
+ for(const f of FILES){if(await c.match(url(f)))continue;
+  try{const r=await fetch(new Request(url(f),{cache:'reload'}));if(!r.ok)throw Error(f);const type=r.headers.get('content-type')||'';
+   if(f.endsWith('.js')&&type.includes('text/html'))throw Error('El servidor devolvió HTML en vez de JS');
+   if(/\.(png|ico)$/.test(f)&&type.includes('text/html'))throw Error('Icono no disponible');
+   if(f.endsWith('.webmanifest')&&type.includes('text/html'))throw Error('Manifest no disponible');
+   await c.put(url(f),r);
+  }catch(e){missing.push(f);}
+ }
+ return missing;
+}
+function repair(){return repairing||=(fill().finally(()=>repairing=null));}
+self.addEventListener('install',e=>e.waitUntil((async()=>{await repair();await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();})()));
+self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);
- if(e.request.method!=="GET"||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
- if(e.request.mode==="navigate"&&(u.pathname===scope.pathname||u.pathname===scope.pathname+"index.html")){e.respondWith((async()=>{const c=await caches.open(VERSION);return (await c.match(url("index.html")))||fetch(e.request);})());return;}
- const rel=u.pathname.slice(scope.pathname.length);
- if(FILES.includes(rel))e.respondWith((async()=>{const c=await caches.open(VERSION);const hit=await c.match(url(rel));if(hit)return hit;return fetch(e.request);})());
+ if(e.request.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
+ let rel=u.pathname.slice(scope.pathname.length);if(!rel)rel='index.html';
+ if(!FILES.includes(rel))return;
+ e.respondWith((async()=>{const c=await caches.open(VERSION),hit=await c.match(url(rel));if(hit)return hit;const r=await fetch(e.request);if(r.ok)await c.put(url(rel),r.clone());return r;})());
 });
-self.addEventListener("message",e=>{if(e.data?.type!=="CHECK_CACHE")return;e.waitUntil((async()=>{const c=await caches.open(VERSION);const ready=(await Promise.all(FILES.map(f=>c.match(url(f))))).every(Boolean);e.ports[0]?.postMessage({version:VERSION,ready});})());});
+self.addEventListener('message',e=>{if(e.data?.type!=='CHECK_CACHE')return;
+ e.waitUntil((async()=>{if(e.data.repair)await repair();const c=await caches.open(VERSION),missing=[];
+ for(const f of FILES)if(!(await c.match(url(f))))missing.push(f);
+ if(!missing.length){for(const key of await caches.keys())if(key.startsWith('danely-multiverso-')&&key!==VERSION)await caches.delete(key);}
+ e.ports[0]?.postMessage({version:VERSION,ready:missing.length===0,missing});
+ })());
+});
