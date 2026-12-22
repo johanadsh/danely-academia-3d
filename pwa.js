@@ -1,5 +1,5 @@
 (()=>{
- const status=document.getElementById('offlineStatus'),button=document.getElementById('installApp'),app=new URL('inicio.html',document.baseURI).href,version='danely-multiverso-v27.1';
+ const status=document.getElementById('offlineStatus'),button=document.getElementById('installApp'),app=new URL('inicio.html',document.baseURI).href,version='danely-multiverso-v27.3';
  const embedded=window.self!==window.top;
  if(button){button.textContent='Portal completo';button.addEventListener('click',()=>{if(embedded){window.open(app,'_blank','noopener');}else location.href=app;});}
  if(embedded){if(status)status.textContent='La descarga completa se prepara desde el portal principal';if(button)button.hidden=true;return;}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b1840">
+<title>Instalar El multiverso de Danely</title>
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="install-easy.js?v=27.3"></script>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f7eaff;background:#15132f}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 15% 12%,#583078 0%,transparent 45%),radial-gradient(ellipse at 85% 85%,#184265 0%,transparent 42%),#17152f}
+main{width:min(100%,480px);padding:clamp(26px,6vw,42px);border:1px solid #9972c5;border-radius:28px;background:linear-gradient(145deg,#30224e,#201d3f);box-shadow:0 18px 45px #09071d99;text-align:center}
+img{width:116px;height:116px;border-radius:24px;box-shadow:0 0 0 2px #e7c477,0 8px 20px #130b2f88;object-fit:cover}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.12;margin:22px 0 10px;color:#fff1c4}p{font-size:16px;line-height:1.55;color:#dfd0f0;margin:12px 0 20px}button,a.primary{display:block;width:100%;border-radius:14px;padding:15px 20px;color:#fff;font:700 17px system-ui;text-decoration:none;border:1px solid #efafed;background:linear-gradient(110deg,#ab4cbd,#7748c8);box-shadow:0 4px 0 #503082;cursor:pointer}button:disabled{opacity:.6;cursor:wait}a.secondary{display:inline-block;color:#e7d0ff;font-weight:650;text-decoration:underline;text-underline-offset:4px;padding:15px}#installationStatus{font-size:14px;margin:18px 0 0;color:#d4c3e8;min-height:1.5em}small{display:block;color:#dfd0f0;line-height:1.5}button:focus-visible,a:focus-visible{outline:3px solid #ffe19e;outline-offset:4px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-192.png" alt="Danely con su disfraz de dinosaurio" width="116" height="116">
+<h1>El multiverso de Danely</h1>
+<p>Cuentos, aventuras y academia mágica en una sola aplicación.</p>
+<button type="button" id="installNow">Instalar aplicación</button>
+<a class="primary" id="openNow" href="inicio.html" hidden>Abrir multiverso</a>
+<a class="secondary" id="openLater" href="inicio.html">Abrir sin instalar</a>
+<small>La instalación y la descarga de cuentos y videos son procesos separados. Necesitarás internet para guardar el contenido por primera vez.</small>
+<div id="installationStatus" role="status" aria-live="polite"></div>
+</main>
+<script>
+(()=>{const btn=document.getElementById('installNow'),open=document.getElementById('openNow'),later=document.getElementById('openLater'),status=document.getElementById('installationStatus');
+ const ui=state=>{btn.hidden=state.installed;open.hidden=!state.installed;later.hidden=state.installed;btn.disabled=state.prompting;status.textContent=state.installed?'Aplicación instalada.':state.ready?'Lista para instalar.':navigator.onLine?'Puedes instalar desde el navegador.':'Conéctate a internet para instalar.';};
+ DanelyInstall.subscribe(ui);
+ btn.onclick=()=>DanelyInstall.request();
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{if(!DanelyInstall.snapshot().installed)status.textContent='No se pudo preparar el modo sin internet. Puedes intentar instalar desde el menú del navegador.';});
+})();
+</script>
+</body>
+</html>
