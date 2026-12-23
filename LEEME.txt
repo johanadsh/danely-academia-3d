@@ -1,15 +1,8 @@
-EL MULTIVERSO DE DANELY — V27.0
-INSTALACIÓN EN GITHUB PAGES
-
-1. Descomprime este archivo ZIP.
-2. En el repositorio johanadsh/danely-academia-3d, sube TODO el contenido de esta carpeta al directorio raíz de GitHub Pages. Reemplaza el index.html existente y conserva las carpetas assets e icons tal cual. No subas únicamente el index.html ni el ZIP.
-3. Comprueba que están publicados index.html, sw.js, pwa.js, manifest.webmanifest y las carpetas assets e icons.
-4. Abre https://johanadsh.github.io/danely-academia-3d/ con internet y espera el mensaje "Disponible sin internet". Pulsa Instalar app. En iPhone/iPad, Safari > Compartir > Agregar a la pantalla de inicio.
-5. Desde el portal Google Apps Script, pega el archivo GOOGLE_SCRIPT_V190_Index_COMPLETO en Index.html y publica una nueva versión. No modifiques Código.gs.
-6. Para jugar con control de videojuegos, empareja el control Bluetooth con el dispositivo y pulsa un botón. Joystick/cruceta: movimiento, A: saltar/confirmar, X: abrir portal, Y: escuchar, gatillo derecho: correr, B: regresar, menú: ajustes.
-7. En trazos: selecciona el lienzo, mueve el joystick y mantén A para dibujar; X permite pasar a Terminé mi práctica. En escritura se puede abrir el teclado en pantalla.
-8. Después de guardar todos los recursos, desconecta internet y vuelve a abrir la app. El progreso se conserva localmente en el mismo dispositivo; no incluye sincronización entre dispositivos. Si el sistema borra los datos de la aplicación, puede requerir descarga nuevamente.
-9. La lectura con micrófono sin conexión requiere reconocimiento de voz local compatible y el paquete de español. En Ajustes puedes intentar prepararlo; si no es compatible, usa práctica con un adulto. El resto de ejercicios no requiere reconocimiento remoto.
-10. Este es el paquete PWA de la academia. No contiene APK nativo de Android TV ni los videos del portal Apps Script. La compatibilidad real con controles y con televisores depende del sistema y el navegador.
-
-Contiene las 20 islas, 857 actividades, 24 personajes y 21 opciones de acompañante (16 mágicos y cinco familiares/personajes), sprites originales frontales para festejos, 40 vistas de tres cuartos y 24 poses de salto. Los archivos de progreso mantienen la clave anterior.
+CORRECCIÓN V28.1 — ICONO DANELY DINOSAURIO
+Sube todos los 10 archivos de esta carpeta a la raíz del repositorio
+johanadsh/danely-academia-3d, excepto este LEEME.txt.
+Acepta reemplazar los archivos del mismo nombre y no borres otros.
+El icono está incluido en ambos HTML y también como PNG e ICO para el manifest.
+No modifiques Google Apps Script ni desinstales tu aplicación.
+Espera que GitHub Pages publique. Cierra y vuelve a abrir:
+https://johanadsh.github.io/danely-academia-3d/instalar.html?v=28.1
